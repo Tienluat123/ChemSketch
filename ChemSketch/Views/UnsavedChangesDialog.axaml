@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ChemSketch.Views.UnsavedChangesDialog"
+        Title="Unsaved changes"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20" Spacing="20">
+        <TextBlock Text="Your drawing has unsaved changes. Open the selected file without saving them?"
+                   TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Cancel" IsCancel="True" IsDefault="True" Click="CancelClick" />
+            <Button Content="Open without saving" Click="OpenWithoutSavingClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

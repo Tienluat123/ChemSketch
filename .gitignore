@@ -1,0 +1,13 @@
+# Build output
+**/bin/
+**/obj/
+
+# IDE files
+.vs/
+.vscode/*.log
+
+# Publish output
+publish/
+
+# OS files
+.DS_Store
