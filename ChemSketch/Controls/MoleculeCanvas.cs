@@ -16,6 +16,7 @@ public sealed class MoleculeCanvas : Control
     private const double DragThreshold = 3;
     private readonly IBrush canvasBackground = new SolidColorBrush(Color.Parse("#FBFCFD"));
     private readonly MoleculeRenderer renderer = new();
+    private readonly CanvasViewport viewport = new();
     private ChemicalDocument? document;
     private CanvasTool tool = CanvasTool.Atom;
     private Guid? draggingAtomId;
@@ -72,6 +73,8 @@ public sealed class MoleculeCanvas : Control
     }
     public Guid? PendingBondStartAtomId { get; set; }
     public Guid? SelectedBondId { get; set; }
+    public double Zoom => viewport.Zoom;
+    public event EventHandler? ZoomChanged;
     public event EventHandler<Point2D>? AtomPlacementRequested;
     public event EventHandler<Guid?>? AtomSelectionRequested;
     public event EventHandler<Guid?>? BondSelectionRequested;
@@ -87,7 +90,9 @@ public sealed class MoleculeCanvas : Control
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        context.FillRectangle(canvasBackground, Bounds);
+        var canvasBounds = new Rect(Bounds.Size);
+        using var clip = context.PushClip(canvasBounds);
+        context.FillRectangle(canvasBackground, canvasBounds);
         DrawGrid(context);
 
         if (Document is null)
@@ -95,12 +100,42 @@ public sealed class MoleculeCanvas : Control
             return;
         }
 
-        renderer.Render(context, Document, GetRenderedPosition, SelectedAtomId, SelectedBondId, PendingBondStartAtomId);
+        using (context.PushTransform(viewport.Transform))
+        {
+            renderer.Render(context, Document, GetRenderedPosition, SelectedAtomId, SelectedBondId, PendingBondStartAtomId);
+        }
+    }
+
+    public void ResetZoom()
+    {
+        CancelDrag();
+        viewport.Reset();
+        InvalidateVisual();
+        ZoomChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        base.OnPointerWheelChanged(e);
+        if (e.Delta.Y == 0)
+        {
+            return;
+        }
+
+        // Keep the viewport stable until the current atom drag finishes.
+        if (draggingAtomId is null && viewport.ZoomAt(e.GetPosition(this), e.Delta.Y))
+        {
+            InvalidateVisual();
+            ZoomChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        e.Handled = true;
     }
 
     private void HandlePointerPressed(object? sender, PointerPressedEventArgs args)
     {
-        var point = args.GetPosition(this);
+        var screenPoint = args.GetPosition(this);
+        var point = viewport.ToDocument(screenPoint);
         if (Tool == CanvasTool.Select)
         {
             if (!args.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
@@ -115,7 +150,7 @@ public sealed class MoleculeCanvas : Control
                 AtomSelectionRequested?.Invoke(this, atom.Id);
                 draggingAtomId = atom.Id;
                 dragPointer = args.Pointer;
-                dragStartPointerPosition = point;
+                dragStartPointerPosition = screenPoint;
                 dragStartAtomPosition = atom.Position;
                 args.Pointer.Capture(this);
             }
@@ -193,7 +228,7 @@ public sealed class MoleculeCanvas : Control
         var deltaX = point.X - dragStartPointerPosition.X;
         var deltaY = point.Y - dragStartPointerPosition.Y;
         dragPreviewPosition = deltaX * deltaX + deltaY * deltaY >= DragThreshold * DragThreshold
-            ? new Point2D(dragStartAtomPosition.X + deltaX, dragStartAtomPosition.Y + deltaY)
+            ? new Point2D(dragStartAtomPosition.X + deltaX / Zoom, dragStartAtomPosition.Y + deltaY / Zoom)
             : null;
         InvalidateVisual();
     }
@@ -222,12 +257,16 @@ public sealed class MoleculeCanvas : Control
     private void DrawGrid(DrawingContext context)
     {
         var gridPen = new Pen(new SolidColorBrush(Color.Parse("#EDF0F2")), 1);
-        for (var x = 20d; x < Bounds.Width; x += 24)
+        var spacing = 24 * Zoom;
+        var origin = viewport.ToScreen(new Point(20, 20));
+        var firstX = origin.X - Math.Floor(origin.X / spacing) * spacing;
+        var firstY = origin.Y - Math.Floor(origin.Y / spacing) * spacing;
+        for (var x = firstX; x < Bounds.Width; x += spacing)
         {
             context.DrawLine(gridPen, new Point(x, 0), new Point(x, Bounds.Height));
         }
 
-        for (var y = 20d; y < Bounds.Height; y += 24)
+        for (var y = firstY; y < Bounds.Height; y += spacing)
         {
             context.DrawLine(gridPen, new Point(0, y), new Point(Bounds.Width, y));
         }

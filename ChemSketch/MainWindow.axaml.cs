@@ -32,8 +32,24 @@ public partial class MainWindow : Window
         Canvas.BondSelectionRequested += HandleBondSelectionRequested;
         Canvas.BondAtomSelectionRequested += HandleBondAtomSelectionRequested;
         Canvas.AtomMoveRequested += HandleAtomMoveRequested;
+        Canvas.ZoomChanged += HandleZoomChanged;
         AddHandler(KeyDownEvent, HandleEditorKeyDown, RoutingStrategies.Tunnel);
         UpdateView();
+    }
+
+    private void HandleZoomChanged(object? sender, EventArgs args)
+    {
+        UpdateZoomLabel();
+    }
+
+    private void ResetZoomClick(object? sender, RoutedEventArgs args)
+    {
+        Canvas.ResetZoom();
+    }
+
+    private void UpdateZoomLabel()
+    {
+        ZoomLabel.Text = $"{Canvas.Zoom:P0}";
     }
 
     private void SelectElementClick(object? sender, RoutedEventArgs args)
@@ -301,6 +317,7 @@ public partial class MainWindow : Window
 
     private void UpdateView()
     {
+        UpdateZoomLabel();
         Canvas.Document = viewModel.Session.Document;
         Canvas.Tool = viewModel.SelectedTool;
         Canvas.SelectedAtomId = viewModel.SelectedAtomId;

@@ -12,6 +12,7 @@ ChemSketch/                         Project desktop Avalonia
   Controls/                       Control tùy chỉnh, gồm MoleculeCanvas.cs
   Input/                          CanvasTool.cs và nhận diện vị trí click trong MoleculeHitTester.cs
   Rendering/                      Vẽ atom/bond, gồm MoleculeRenderer.cs
+                                  CanvasViewport.cs quản lý zoom và đổi tọa độ
   docs/                           Proposal, kiến trúc và quy tắc code
 src/
   ChemSketch.Domain/              Dữ liệu phân tử và quy tắc toàn vẹn
@@ -30,6 +31,7 @@ src/
 - Namespace theo project và thư mục, ví dụ `ChemSketch.Controls` và `ChemSketch.Input`.
 - `MoleculeCanvas` kế thừa `Control` và tự vẽ bằng C#, nên không cần file `.axaml` riêng. Canvas nhận input, giữ preview và phát yêu cầu; thay đổi dữ liệu thật đi qua command.
 - `MoleculeRenderer` nhận document và tọa độ hiển thị từ canvas để vẽ atom/bond, bao gồm preview khi kéo. Renderer không thay đổi document hoặc thực thi command.
+- `CanvasViewport` giữ zoom và độ dịch của khung nhìn, đổi giữa tọa độ tài liệu và màn hình. Zoom không sửa document, không lưu vào JSON và không tạo bước undo.
 
 ## 3. Quy tắc phụ thuộc
 

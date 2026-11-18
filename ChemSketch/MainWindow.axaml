@@ -36,6 +36,13 @@
                 <Button x:Name="RedoButton" Content="Redo" Click="RedoClick" />
                 <Button x:Name="OpenButton" Content="Open" Click="OpenClick" />
                 <Button x:Name="SaveButton" Content="Save" Click="SaveClick" />
+                <TextBlock x:Name="ZoomLabel"
+                           Text="100%"
+                           Foreground="White"
+                           VerticalAlignment="Center"
+                           MinWidth="42"
+                           ToolTip.Tip="Scroll over the canvas to zoom" />
+                <Button Content="100%" Click="ResetZoomClick" ToolTip.Tip="Reset canvas view" />
                 </WrapPanel>
                 <TextBlock Grid.Row="1"
                            x:Name="StatusLabel"

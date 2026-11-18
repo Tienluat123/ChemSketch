@@ -295,6 +295,10 @@ Canvas gồm ba phần tách biệt:
 2. **State**: đọc selection, tool và document từ ViewModel/Application.
 3. **Rendering**: chuyển Domain model thành hình ảnh.
 
+Zoom hiện được quản lý bởi `Rendering/CanvasViewport.cs`, giới hạn từ 25% đến 400%. Khi cuộn chuột, điểm tài liệu dưới con trỏ giữ nguyên vị trí trên màn hình. Canvas áp dụng ma trận của viewport khi vẽ atom/bond; vị trí click được đổi ngược về tọa độ tài liệu trước khi hit-test hoặc thêm atom. Khi kéo atom, độ dịch chuột được chia cho mức zoom, còn ngưỡng bắt đầu kéo vẫn tính theo màn hình. Lưới đi cùng khung nhìn. Nút `100%` đặt lại cả zoom và độ dịch của khung nhìn; cuộn chuột trong lúc kéo atom được bỏ qua để tránh nhảy vị trí.
+
+Zoom chỉ là trạng thái hiển thị trong Desktop, không thay đổi tọa độ Domain, không ghi vào JSON và không đi qua lịch sử undo/redo.
+
 Canvas không chứa:
 
 - Logic hóa trị.
