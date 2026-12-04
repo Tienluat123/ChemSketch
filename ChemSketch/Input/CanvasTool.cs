@@ -4,5 +4,9 @@ public enum CanvasTool
 {
     Atom,
     Bond,
-    Select
+    Select,
+    Ring,
+    Reaction,
+    Group,
+    Projection
 }

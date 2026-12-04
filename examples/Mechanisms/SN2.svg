@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="967" height="305">
+	<clipPath id="cl_3">
+		<rect width="967" height="305"/>
+	</clipPath>
+	<g clip-path="url(#cl_3)">
+		<rect fill="white" width="967" height="305"/>
+		<rect fill="white" transform="translate(-3 7)" x="80.999512" y="130" width="46.000977" height="40"/>
+		<text fill="#C95F57" transform="translate(79.9995 148)" font-size="18" font-family="Helvetica" x="0, " y="13.860352, ">
+				O
+		</text>
+		<text fill="#C95F57" transform="translate(94.0005 148)" font-size="18" font-family="Helvetica" x="0, " y="13.860352, ">
+				H
+		</text>
+		<text fill="#C95F57" transform="translate(108 144)" font-size="12" font-family="Helvetica" x="0, " y="9.2402344, ">
+				−
+		</text>
+		<ellipse transform="translate(-3 7)" cx="92.5" cy="134" rx="1.6999969" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="87.5" cy="134" rx="1.6999969" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="87.5" cy="166" rx="1.6999969" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="92.5" cy="166" rx="1.6999969" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="123.00049" cy="152.5" rx="1.6999969" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="123.00049" cy="147.5" rx="1.6999969" ry="1.6999969"/>
+		<path fill="none" stroke="#27343E" stroke-width="3" stroke-miterlimit="10" transform="translate(-3 7)" d="M275.5 150L352 150"/>
+		<rect fill="white" transform="translate(-3 7)" x="238.50049" y="139" width="34.999023" height="22"/>
+		<text fill="#344653" transform="translate(255.5 148)" font-size="18" font-family="Helvetica" x="0, " y="13.860352, ">
+				C
+		</text>
+		<text fill="#344653" transform="translate(237.5 148)" font-size="18" font-family="Helvetica" x="0, 12.999023, " y="13.860352, ">
+				H₃
+		</text>
+		<rect fill="white" transform="translate(-3 7)" x="354" y="130" width="32" height="40"/>
+		<text fill="#344653" transform="translate(353 148)" font-size="18" font-family="Helvetica" x="0, 12.005859, " y="13.860352, ">
+				Br
+		</text>
+		<ellipse transform="translate(-3 7)" cx="367.5" cy="134" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="362.5" cy="134" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="362.5" cy="166" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="367.5" cy="166" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="382" cy="152.5" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="382" cy="147.5" rx="1.7000122" ry="1.6999969"/>
+		<path fill="none" stroke="#27343E" stroke-width="3" stroke-miterlimit="10" transform="translate(-3 7)" d="M680.5 150L759 150"/>
+		<rect fill="white" transform="translate(-3 7)" x="643.50049" y="139" width="34.999023" height="22"/>
+		<text fill="#344653" transform="translate(660.5 148)" font-size="18" font-family="Helvetica" x="0, " y="13.860352, ">
+				C
+		</text>
+		<text fill="#344653" transform="translate(642.5 148)" font-size="18" font-family="Helvetica" x="0, 12.999023, " y="13.860352, ">
+				H₃
+		</text>
+		<rect fill="white" transform="translate(-3 7)" x="760.99951" y="130" width="31" height="40"/>
+		<text fill="#C95F57" transform="translate(760 148)" font-size="18" font-family="Helvetica" x="0, " y="13.860352, ">
+				O
+		</text>
+		<text fill="#C95F57" transform="translate(774 148)" font-size="18" font-family="Helvetica" x="0, " y="13.860352, ">
+				H
+		</text>
+		<ellipse transform="translate(-3 7)" cx="772.5" cy="134" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="767.5" cy="134" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="767.5" cy="166" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="772.5" cy="166" rx="1.7000122" ry="1.6999969"/>
+		<rect fill="white" transform="translate(-3 7)" x="909" y="130" width="48" height="40"/>
+		<text fill="#344653" transform="translate(918 148)" font-size="18" font-family="Helvetica" x="0, 12.005859, " y="13.860352, ">
+				Br
+		</text>
+		<text fill="#344653" transform="translate(937 144)" font-size="12" font-family="Helvetica" x="0, " y="9.2402344, ">
+				−
+		</text>
+		<ellipse transform="translate(-3 7)" cx="932.5" cy="134" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="927.5" cy="134" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="927.5" cy="166" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="932.5" cy="166" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="953" cy="152.5" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="953" cy="147.5" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="913" cy="147.5" rx="1.7000122" ry="1.6999969"/>
+		<ellipse transform="translate(-3 7)" cx="913" cy="152.5" rx="1.7000122" ry="1.6999969"/>
+		<rect fill="white" transform="translate(-3 7)" x="18" y="9" width="312.35156" height="18"/>
+		<text fill="#27343E" transform="translate(17 17)" font-size="16" font-family="Helvetica" x="0, 10.671875, 22.226562, 31.125, 35.570312, 40.015625, 44.460938, 56.015625, 64.914062, 68.46875, 72.914062, 86.242188, 95.140625, 98.695312, 103.14062, 107.58594, 116.48438, 125.38281, 129.82812, 137.82812, 146.72656, 155.625, 164.52344, 168.96875, 177.86719, 181.42188, 190.32031, 199.21875, 203.66406, 212.5625, 216.11719, 225.01562, 233.91406, 238.35938, 251.6875, 260.58594, 265.03125, 269.47656, 278.375, 289.53906, 300.35156, " y="12.320312, ">
+				SN2 · Hai mũi tên cùng biểu diễn một bước
+		</text>
+		<rect fill="white" transform="translate(-3 7)" x="18" y="234" width="583.88281" height="18"/>
+		<text fill="#27343E" transform="translate(17 242)" font-size="16" font-family="Helvetica" x="0, 8.8984375, 13.34375, 17.789062, 29.34375, 38.242188, 47.140625, 51.585938, 60.484375, 64.039062, 72.9375, 80.9375, 85.382812, 90.710938, 99.609375, 108.50781, 112.95312, 117.39844, 122.72656, 131.625, 140.52344, 144.96875, 157.41406, 161.85938, 166.30469, 175.20312, 184.10156, 188.54688, 196.54688, 205.44531, 214.34375, 223.24219, 227.6875, 239.24219, 243.6875, 257.02344, 265.92188, 270.36719, 274.8125, 286.36719, 295.26562, 304.16406, 308.60938, 317.50781, 321.0625, 329.96094, 337.96094, 342.40625, 347.73438, 356.63281, 365.53125, 369.97656, 377.97656, 386.875, 395.77344, 400.21875, 410.89062, 419.78906, 428.6875, 437.58594, 442.03125, 453.58594, 462.48438, 473.15625, 478.48438, 482.92969, 490.92969, 499.82812, 508.72656, 516.72656, 525.625, 534.52344, 538.96875, 546.96875, 555.86719, 560.3125, 570.98438, 575.4375, " y="12.320312, ">
+				1. Cặp electron trên O tấn công C. 2. Cặp electron của Bond C–Br chuyển về Br.
+		</text>
+		<rect fill="white" transform="translate(-3 7)" x="18" y="264" width="517.96094" height="18"/>
+		<text fill="#27343E" transform="translate(17 272)" font-size="16" font-family="Helvetica" x="0, 11.554688, 20.453125, 28.453125, 32.898438, 46.226562, 55.125, 58.679688, 63.125, 67.570312, 76.46875, 85.367188, 89.8125, 93.367188, 102.26562, 106.71094, 115.60938, 124.50781, 133.40625, 142.30469, 146.75, 155.64844, 160.09375, 163.64844, 172.54688, 181.44531, 185.89062, 190.33594, 198.33594, 207.23438, 216.13281, 220.57812, 229.47656, 238.375, 247.27344, 260.60156, 265.04688, 273.94531, 285.10938, 295.92188, 303.92188, 308.36719, 316.36719, 325.26562, 329.71094, 335.03906, 338.59375, 347.49219, 356.39062, 365.28906, 369.73438, 378.63281, 387.53125, 391.97656, 400.875, 404.42969, 413.32812, 416.88281, 421.32812, 425.77344, 434.67188, 439.11719, 447.11719, 456.01562, 460.46094, 468.46094, 479.27344, 483.71875, 491.71875, 500.61719, 509.51562, " y="12.320312, ">
+				Các mũi tên là annotation; sản phẩm được vẽ riêng để giải thích cơ chế.
+		</text>
+		<rect fill="white" transform="translate(-3 7)" x="173" y="135" width="18.015625" height="26"/>
+		<text fill="#27343E" transform="translate(172 143)" font-size="24" font-family="Helvetica" x="0, " y="18.480469, ">
+				+
+		</text>
+		<rect fill="white" transform="translate(-3 7)" x="848" y="135" width="18.015625" height="26"/>
+		<text fill="#27343E" transform="translate(847 143)" font-size="24" font-family="Helvetica" x="0, " y="18.480469, ">
+				+
+		</text>
+		<path fill="none" stroke="#27343E" stroke-width="2" stroke-miterlimit="10" transform="translate(-3 7)" d="M440 150L575 150"/>
+		<path fill="none" stroke="#27343E" stroke-width="2" stroke-miterlimit="10" transform="translate(-3 7)" d="M575 150L564 145"/>
+		<path fill="none" stroke="#27343E" stroke-width="2" stroke-miterlimit="10" transform="translate(-3 7)" d="M575 150L564 155"/>
+		<rect fill="white" transform="translate(-3 7)" x="494.85547" y="125" width="25.289062" height="13"/>
+		<text fill="#27343E" transform="translate(491.855 132)" font-size="13" font-family="Helvetica" x="0, 8.6708984, 18.059082, " y="10.010254, ">
+				SN2
+		</text>
+		<rect fill="white" transform="translate(-3 7)" x="495.94409" y="162" width="23.111816" height="13"/>
+		<text fill="#27343E" transform="translate(492.944 169)" font-size="13" font-family="Helvetica" x="0, 9.3881836, 13, " y="10.010254, ">
+				H₂O
+		</text>
+		<path fill="none" stroke="#27343E" stroke-width="2" stroke-miterlimit="10" transform="translate(-3 7)" d="M90 130Q185.917 23.6875 256.83 136.166" fill-rule="evenodd"/>
+		<path fill="none" stroke="#27343E" stroke-width="2" stroke-miterlimit="10" transform="translate(-3 7)" d="M256.83 136.166L255.193 124.194"/>
+		<path fill="none" stroke="#27343E" stroke-width="2" stroke-miterlimit="10" transform="translate(-3 7)" d="M256.83 136.166L246.734 129.528"/>
+		<path fill="none" stroke="#27343E" stroke-width="2" stroke-miterlimit="10" transform="translate(-3 7)" d="M315 150Q336.75 63 358.5 127.38" fill-rule="evenodd"/>
+		<path fill="none" stroke="#27343E" stroke-width="2" stroke-miterlimit="10" transform="translate(-3 7)" d="M358.5 127.38L359.716 115.358"/>
+		<path fill="none" stroke="#27343E" stroke-width="2" stroke-miterlimit="10" transform="translate(-3 7)" d="M358.5 127.38L350.242 118.559"/>
+	</g>
+</svg>

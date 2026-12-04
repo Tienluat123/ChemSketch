@@ -1,0 +1,53 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:documents="using:ChemSketch.Application.Documents"
+        x:Class="ChemSketch.Views.StructureLookupDialog" Classes="editorWindow dialog" Title="Tên chất → cấu trúc"
+        Width="760" Height="520" MinWidth="640" MinHeight="440" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="16" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Width="18" Height="18" Data="{StaticResource Icon.Search}" Foreground="{DynamicResource Brush.Accent}" />
+                <TextBlock Text="Tra cứu cấu trúc" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+            <Border Grid.Column="1" Padding="8,4" Background="{DynamicResource Brush.Chrome}" CornerRadius="{StaticResource Radius.Control}">
+                <TextBlock Text="PubChem" Classes="caption" />
+            </Border>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBox x:Name="NameInput" Classes="field" PlaceholderText="Tên chất hoặc CID, ví dụ aspirin, axit axetic" KeyDown="NameKeyDown" AutomationProperties.Name="Tên chất hoặc PubChem CID" />
+            <Button x:Name="SearchButton" Grid.Column="1" Content="Tra cứu" Classes="command primary" Click="SearchClick" />
+            <Button x:Name="CancelSearchButton" Grid.Column="2" Content="Dừng" Classes="command" IsEnabled="False" Click="CancelSearchClick" />
+        </Grid>
+        <StackPanel Grid.Row="2" Spacing="4">
+            <TextBlock x:Name="LookupStatus" Text="Gõ tên chất, chọn gợi ý và xem trước cấu trúc. Tra cứu cần kết nối Internet." TextWrapping="Wrap" />
+            <TextBlock x:Name="LookupDetails" Classes="caption" TextWrapping="Wrap" MaxHeight="56" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <Grid Grid.Row="3" ColumnDefinitions="220,*" ColumnSpacing="12">
+            <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
+                <TextBlock x:Name="SuggestionHeading" Classes="sectionTitle" Text="Gợi ý tên chất" />
+                <ListBox x:Name="Suggestions" Grid.Row="1" Classes="suggestions" PointerReleased="SuggestionPointerReleased" KeyDown="SuggestionKeyDown" AutomationProperties.Name="Gợi ý tên chất" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="documents:StructureSuggestion">
+                            <StackPanel Spacing="4" ToolTip.Tip="{Binding Name}">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Hint}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="SuggestionStatus" Grid.Row="2" Classes="caption" TextWrapping="Wrap" MaxHeight="64" />
+                <Button x:Name="ClearHistoryButton" Grid.Row="3" Content="Xóa lịch sử" Classes="command" HorizontalAlignment="Left" IsEnabled="False" Click="ClearHistoryClick" />
+            </Grid>
+            <Border Grid.Column="1" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="1" CornerRadius="{StaticResource Radius.Control}" Padding="12" ClipToBounds="True">
+                <Grid>
+                    <TextBlock x:Name="PreviewHint" Classes="caption" Text="Hình cấu trúc sẽ hiện ở đây sau khi bạn chọn tên và tra cứu." TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16" />
+                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly"><ContentControl x:Name="StructurePreview" /></Viewbox>
+                </Grid>
+            </Border>
+        </Grid>
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Button x:Name="SourceButton" Content="Xem bản ghi PubChem" Classes="command" HorizontalAlignment="Left" IsEnabled="False" Click="SourceClick" />
+            <Button Grid.Column="1" Content="Hủy" Classes="command" IsCancel="True" Click="CancelClick" />
+            <Button x:Name="ImportButton" Grid.Column="2" Content="Thêm vào bản vẽ" Classes="command primary" IsEnabled="False" Click="ImportClick" />
+        </Grid>
+    </Grid>
+</Window>

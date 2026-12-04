@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using ChemSketch.Domain.Chemistry;
@@ -15,7 +16,7 @@ public static class MoleculeHitTester
     public static Atom? FindAtom(ChemicalDocument? document, Point point)
     {
         return document?.Molecules
-            .SelectMany(molecule => molecule.Atoms)
+            .SelectMany(molecule => molecule.Atoms.Where(atom => molecule.IsAtomVisible(atom.Id)))
             .OrderBy(atom => DistanceSquared(atom.Position, point))
             .FirstOrDefault(atom => DistanceSquared(atom.Position, point) <= AtomHitRadius * AtomHitRadius);
     }
@@ -34,6 +35,8 @@ public static class MoleculeHitTester
             var atomsById = molecule.Atoms.ToDictionary(atom => atom.Id);
             foreach (var bond in molecule.Bonds)
             {
+                if (!molecule.IsAtomVisible(bond.StartAtomId) || !molecule.IsAtomVisible(bond.EndAtomId) || molecule.NewmanAxis(bond) is not null)
+                    continue;
                 if (!atomsById.TryGetValue(bond.StartAtomId, out var start)
                     || !atomsById.TryGetValue(bond.EndAtomId, out var end))
                 {
@@ -50,6 +53,55 @@ public static class MoleculeHitTester
         }
 
         return closestBond;
+    }
+
+    public static Ring? FindEnclosingRing(ChemicalDocument? document, Point point)
+    {
+        if (document is null)
+        {
+            return null;
+        }
+
+        foreach (var molecule in document.Molecules.Reverse())
+        {
+            var atomsById = molecule.Atoms.ToDictionary(atom => atom.Id);
+            foreach (var ring in molecule.Rings.Reverse())
+            {
+                if (ring.AtomIds.Count < 3 || !ring.AtomIds.All(molecule.IsAtomVisible))
+                {
+                    continue;
+                }
+
+                var vertices = ring.AtomIds.Select(id => atomsById[id].Position).ToArray();
+                if (IsInsidePolygon(vertices, point))
+                {
+                    return ring;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsInsidePolygon(IReadOnlyList<Point2D> vertices, Point point)
+    {
+        var inside = false;
+        var previous = vertices[^1];
+        foreach (var current in vertices)
+        {
+            // Count crossings of a horizontal ray; horizontal edges do not cross it.
+            if ((current.Y > point.Y) != (previous.Y > point.Y))
+            {
+                var crossingX = current.X + (point.Y - current.Y)
+                    * (previous.X - current.X) / (previous.Y - current.Y);
+                if (point.X < crossingX)
+                {
+                    inside = !inside;
+                }
+            }
+            previous = current;
+        }
+        return inside;
     }
 
     private static double DistanceToSegmentSquared(Point2D start, Point2D end, Point point)

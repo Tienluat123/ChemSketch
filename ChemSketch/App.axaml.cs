@@ -1,4 +1,5 @@
 using Avalonia;
+using ChemSketch.Views;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 

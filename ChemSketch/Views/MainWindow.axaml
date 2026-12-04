@@ -1,0 +1,473 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:controls="using:ChemSketch.Controls" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ChemSketch.Views.MainWindow" Classes="editorWindow" Title="ChemSketch" RequestedThemeVariant="Light" Width="1100" Height="720" MinWidth="800" MinHeight="500">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Height="{StaticResource Size.Header}" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="0,0,0,1" Padding="16,0,12,0">
+            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Width="28" Height="28" Background="{DynamicResource Brush.Selection}" CornerRadius="{StaticResource Radius.Control}">
+                        <PathIcon Width="18" Height="18" Foreground="{DynamicResource Brush.Accent}" Data="{StaticResource Icon.Ring}" />
+                    </Border>
+                    <TextBlock Text="ChemSketch" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock x:Name="DocumentTitleLabel" Grid.Column="1" Classes="documentTitle" Margin="16,0" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                    <Button x:Name="UndoButton" Classes="command icon" Click="UndoClick" AutomationProperties.Name="Hoàn tác" ToolTip.Tip="Hoàn tác (Ctrl/Cmd+Z)">
+                        <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Undo}" />
+                    </Button>
+                    <Button x:Name="RedoButton" Classes="command icon" Click="RedoClick" AutomationProperties.Name="Làm lại" ToolTip.Tip="Làm lại (Ctrl/Cmd+Shift+Z)">
+                        <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Redo}" />
+                    </Button>
+                    <Border Width="1" Background="{DynamicResource Brush.Stroke}" Margin="8,4" />
+                    <Button x:Name="FileMenuButton" Classes="command">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Tệp" VerticalAlignment="Center" />
+                            <PathIcon Width="8" Height="6" VerticalAlignment="Center" Data="{StaticResource Icon.Chevron}" />
+                        </StackPanel>
+                        <Button.Flyout><Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="palette">
+                            <StackPanel Width="256" Spacing="8">
+                                <TextBlock Text="Tài liệu" Classes="sectionTitle" />
+                                <Button x:Name="OpenButton" Classes="command menuItem" Content="Mở…" Click="OpenClick" ToolTip.Tip="Ctrl/Cmd+O" />
+                                <Button Content="Lưu thành…" Classes="command menuItem" Click="SaveAsClick" ToolTip.Tip="Ctrl/Cmd+Shift+S" />
+                                <TextBlock x:Name="RecoveryStateText" Text="Tự tạo bản khôi phục mỗi 15 giây khi có thay đổi chưa lưu." TextWrapping="Wrap" Classes="caption" />
+                                <StackPanel x:Name="OriginInfoPanel" IsVisible="False" Spacing="8">
+                                    <TextBlock x:Name="OriginInfoText" TextWrapping="Wrap" MaxHeight="96" TextTrimming="CharacterEllipsis" Classes="caption" />
+                                    <Button Content="Xem nguồn khởi tạo" Classes="command" Click="OpenOriginClick" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Flyout></Button.Flyout>
+                    </Button>
+                    <Button x:Name="ExportMenuButton" Classes="command" Content="Xuất…" Click="ShowExportPreviewClick" ToolTip.Tip="Xem trước và xuất PNG/SVG hoặc sao chép hình" />
+                    <Button x:Name="LayoutMenuButton" Classes="command">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Sắp xếp" VerticalAlignment="Center" />
+                            <PathIcon Width="8" Height="6" VerticalAlignment="Center" Data="{StaticResource Icon.Chevron}" />
+                        </StackPanel>
+                        <Button.Flyout><Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="palette">
+                            <StackPanel Width="256" Spacing="4">
+                                <TextBlock Text="Sắp xếp bản vẽ" Classes="sectionTitle" Margin="0,0,0,8" />
+                                <TextBlock Text="Quét chọn nhiều chất. Bỏ chọn để dùng toàn bản vẽ." TextWrapping="Wrap" Classes="caption" Margin="0,0,0,8" />
+                                <Button Content="Căn trên" Tag="Top" Click="ArrangeDrawingClick" Classes="command menuItem" />
+                                <Button Content="Căn giữa theo hàng" Tag="Middle" Click="ArrangeDrawingClick" Classes="command menuItem" />
+                                <Button Content="Căn dưới" Tag="Bottom" Click="ArrangeDrawingClick" Classes="command menuItem" />
+                                <Button Content="Giãn đều theo chiều ngang" Tag="DistributeHorizontal" Click="ArrangeDrawingClick" Classes="command menuItem" />
+                                <Button Content="Giãn đều theo chiều dọc" Tag="DistributeVertical" Click="ArrangeDrawingClick" Classes="command menuItem" />
+                                <Button Content="Xếp chuỗi phản ứng" Tag="ReactionRow" Click="ArrangeDrawingClick" Classes="command menuItem" />
+                            </StackPanel>
+                        </Flyout></Button.Flyout>
+                    </Button>
+                    <Button x:Name="LookupStructureButton" Classes="command outlined" Content="Tra cứu" Click="LookupStructureClick" ToolTip.Tip="Nhập tên chất hoặc CID → cấu trúc từ PubChem" />
+                    <Button x:Name="SaveButton" Classes="command primary" Content="Lưu" Click="SaveClick" ToolTip.Tip="Lưu JSON (Ctrl/Cmd+S)" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <Grid Width="{StaticResource Size.Rail}" Background="{DynamicResource Brush.Chrome}">
+                <Border Width="1" HorizontalAlignment="Right" Background="{DynamicResource Brush.Stroke}" />
+                <Grid Margin="8,4,8,8" RowDefinitions="Auto,*,Auto">
+                    <StackPanel Spacing="4">
+                        <ToggleButton x:Name="SelectToolButton" Classes="choice tool" Click="SelectSelectionToolClick" AutomationProperties.Name="Chỉnh sửa" ToolTip.Tip="Chỉnh sửa: chọn và di chuyển (V)">
+                            <PathIcon Width="20" Height="20" Data="{StaticResource Icon.Edit}" />
+                        </ToggleButton>
+                        <ToggleButton x:Name="AtomToolButton" Classes="choice tool" Content="C" FontSize="{StaticResource Font.Title}" FontWeight="Medium" Click="SelectAtomToolClick" AutomationProperties.Name="Atom" ToolTip.Tip="Thêm hoặc thay Atom (A)" />
+                        <ToggleButton x:Name="BondToolButton" Classes="choice tool" Click="SelectBondToolClick" AutomationProperties.Name="Bond" ToolTip.Tip="Vẽ Bond (B). Giữ Shift để vẽ tiếp.">
+                            <PathIcon Width="20" Height="20" Data="{StaticResource Icon.Bond}" />
+                        </ToggleButton>
+                        <ToggleButton x:Name="RingToolButton" Classes="choice tool" Click="SelectRingToolClick" AutomationProperties.Name="Ring" ToolTip.Tip="Đặt hoặc ghép Ring (R). Giữ Shift để đặt tiếp.">
+                            <PathIcon Width="20" Height="20" Data="{StaticResource Icon.Ring}" />
+                        </ToggleButton>
+                        <ToggleButton x:Name="GroupToolButton" Classes="choice tool" Content="Me" FontWeight="Medium" Click="SelectGroupToolClick" AutomationProperties.Name="Functional group" ToolTip.Tip="Đặt Functional group" />
+                        <ToggleButton x:Name="ProjectionToolButton" Classes="choice tool" Click="SelectProjectionToolClick" AutomationProperties.Name="Mẫu hình chiếu" ToolTip.Tip="Mẫu Fischer, Newman, sawhorse và Haworth">
+                            <PathIcon Width="20" Height="20" Data="{StaticResource Icon.Projection}" />
+                        </ToggleButton>
+                        <Border Height="1" Background="{DynamicResource Brush.Stroke}" Margin="8,8" />
+                        <ToggleButton x:Name="ReactionToolButton" Classes="choice tool" Click="SelectReactionToolClick" AutomationProperties.Name="Sơ đồ phản ứng" ToolTip.Tip="Mũi tên phản ứng, văn bản và dấu cộng (T)">
+                            <PathIcon Width="20" Height="20" Data="{StaticResource Icon.Arrow}" />
+                        </ToggleButton>
+                    </StackPanel>
+                    <Button x:Name="DeleteButton" Grid.Row="2" Classes="command icon danger" Width="40" Height="40" Click="DeleteClick" AutomationProperties.Name="Xóa phần đã chọn" ToolTip.Tip="Xóa đối tượng đã chọn (Delete/Backspace)">
+                        <PathIcon Width="20" Height="20" Data="{StaticResource Icon.Delete}" />
+                    </Button>
+                </Grid>
+            </Grid>
+            <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                <Border x:Name="ContextBar" MinHeight="{StaticResource Size.Context}" Padding="{StaticResource Space.Context}" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="0,0,0,1">
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" x:Name="ContextOptionsPanel" ItemSpacing="12" LineSpacing="8">
+                        <StackPanel x:Name="ElementOptionsPanel" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <ToggleButton x:Name="CarbonElementButton" Classes="choice element" Content="C" Tag="C" Click="SelectElementClick" ToolTip.Tip="Thêm C hoặc đổi Atom đang chọn thành C (C)" />
+                            <ToggleButton x:Name="NitrogenElementButton" Classes="choice element" Content="N" Tag="N" Click="SelectElementClick" ToolTip.Tip="Thêm N hoặc đổi Atom đang chọn thành N (N)" />
+                            <ToggleButton x:Name="OxygenElementButton" Classes="choice element" Content="O" Tag="O" Click="SelectElementClick" ToolTip.Tip="Thêm O hoặc đổi Atom đang chọn thành O (O)" />
+                            <Button x:Name="OtherElementsButton" Classes="command elementPicker" AutomationProperties.Name="Nguyên tố khác" ToolTip.Tip="Chọn từ danh sách nguyên tố">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock x:Name="OtherElementLabel" Text="Khác" VerticalAlignment="Center" />
+                                    <PathIcon Width="8" Height="6" VerticalAlignment="Center" Data="{StaticResource Icon.Chevron}" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="palette">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="Nguyên tố khác" Classes="sectionTitle" />
+                                            <TextBox x:Name="ElementSearchInput" PlaceholderText="Ký hiệu hoặc số hiệu nguyên tử" Classes="field" />
+                                            <ScrollViewer MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
+                                                <WrapPanel x:Name="OtherElementsPanel" Width="296" ItemSpacing="4" LineSpacing="4" />
+                                            </ScrollViewer>
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel x:Name="BondOptionsPanel" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Text="Bond" VerticalAlignment="Center" Classes="fieldLabel" />
+                            <ComboBox x:Name="BondOrderPicker" Classes="field" SelectedIndex="0" Width="100" ToolTip.Tip="Bậc Bond (1 / 2 / 3)">
+                                <ComboBoxItem Content="Single" Tag="Single" />
+                                <ComboBoxItem Content="Double" Tag="Double" />
+                                <ComboBoxItem Content="Triple" Tag="Triple" />
+                                <ComboBoxItem Content="Aromatic" Tag="Aromatic" />
+                            </ComboBox>
+                            <ComboBox x:Name="BondStylePicker" Classes="field" Width="140" SelectedIndex="0" ToolTip.Tip="Kiểu nét Bond">
+                                <ComboBoxItem Content="Plain" />
+                                <ComboBoxItem Content="Solid wedge" />
+                                <ComboBoxItem Content="Hashed wedge" />
+                                <ComboBoxItem Content="Wavy" />
+                                <ComboBoxItem Content="Dashed" />
+                                <ComboBoxItem Content="Dotted" />
+                                <ComboBoxItem Content="Bold" />
+                            </ComboBox>
+                            <ComboBox x:Name="BondKindPicker" Classes="field" Width="120" SelectedIndex="0" ToolTip.Tip="Loại Bond">
+                                <ComboBoxItem Content="Covalent" />
+                                <ComboBoxItem Content="Coordinate" />
+                                <ComboBoxItem Content="H-bond" />
+                                <ComboBoxItem Content="Interaction" />
+                            </ComboBox>
+                            <Button x:Name="ReverseStereoButton" Classes="command icon" Click="ReverseStereoClick" ToolTip.Tip="Đảo đầu nhọn của wedge đang chọn" AutomationProperties.Name="Đảo hướng wedge">
+                                <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Reverse}" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel x:Name="RingOptionsPanel" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Text="Ring" VerticalAlignment="Center" Classes="fieldLabel" />
+                            <Button x:Name="RingTemplatePicker" Classes="command outlined" MinWidth="156" ToolTip.Tip="Chọn mẫu Ring có hình xem trước">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock x:Name="RingTemplateLabel" Text="Polygon" VerticalAlignment="Center" />
+                                    <PathIcon Width="8" Height="6" Data="{StaticResource Icon.Chevron}" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="palette">
+                                        <StackPanel Width="416" Spacing="8">
+                                            <TextBox x:Name="RingSearchInput" Classes="field" PlaceholderText="Tìm mẫu Ring…" AutomationProperties.Name="Tìm mẫu Ring" />
+                                            <ComboBox x:Name="RingLibrarySizePicker" Classes="field" AutomationProperties.Name="Lọc mẫu Ring theo số Atom" />
+                                            <ScrollViewer Height="240" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                                <WrapPanel x:Name="RingLibraryPanel" ItemSpacing="8" LineSpacing="8" />
+                                            </ScrollViewer>
+                                            <TextBlock x:Name="RingResultCountLabel" Classes="caption" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                            <ComboBox x:Name="RingSizePicker" Classes="field" SelectedIndex="3" Width="72" ToolTip.Tip="Số Atom của mẫu; Polygon cho chọn 3–24, dùng phím 3–8 để chọn nhanh.">
+                                <ComboBoxItem Content="3" Tag="3" />
+                                <ComboBoxItem Content="4" Tag="4" />
+                                <ComboBoxItem Content="5" Tag="5" />
+                                <ComboBoxItem Content="6" Tag="6" />
+                                <ComboBoxItem Content="7" Tag="7" />
+                                <ComboBoxItem Content="8" Tag="8" />
+                            </ComboBox>
+                            <Button Classes="command icon" Click="RotateRingClick" ToolTip.Tip="Xoay mẫu 30° (←/→). Khi ghép cạnh, hướng theo cạnh chung." AutomationProperties.Name="Xoay mẫu Ring">
+                                <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Rotate}" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel x:Name="GroupOptionsPanel" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Text="Group" VerticalAlignment="Center" Classes="fieldLabel" />
+                            <Button x:Name="FunctionalGroupPicker" Classes="command outlined" MinWidth="208" ToolTip.Tip="Tìm và chọn Group">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock x:Name="FunctionalGroupLabel" Text="Me — Methyl" VerticalAlignment="Center" />
+                                    <PathIcon Width="8" Height="6" Data="{StaticResource Icon.Chevron}" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="palette">
+                                        <StackPanel Width="416" Spacing="8">
+                                            <TextBox x:Name="GroupSearchInput" Classes="field" PlaceholderText="Tìm Group: ký hiệu hoặc tên…" AutomationProperties.Name="Tìm Group" />
+                                            <ComboBox x:Name="GroupCategoryPicker" Classes="field" AutomationProperties.Name="Phân loại Group" />
+                                            <ScrollViewer Height="240" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                                <WrapPanel x:Name="GroupLibraryPanel" ItemSpacing="8" LineSpacing="8" />
+                                            </ScrollViewer>
+                                            <TextBlock x:Name="GroupResultCountLabel" Classes="caption" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel x:Name="ProjectionOptionsPanel" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ComboBox x:Name="ProjectionPicker" Classes="field" Width="184" SelectedIndex="0">
+                                <ComboBoxItem Content="Fischer" />
+                                <ComboBoxItem Content="Newman staggered" />
+                                <ComboBoxItem Content="Newman eclipsed" />
+                                <ComboBoxItem Content="Sawhorse" />
+                                <ComboBoxItem Content="Haworth (5)" />
+                                <ComboBoxItem Content="Haworth (6)" />
+                            </ComboBox>
+                            <Button Classes="command icon" Click="RotateRingClick" ToolTip.Tip="Xoay mẫu" AutomationProperties.Name="Xoay mẫu hình chiếu">
+                                <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Rotate}" />
+                            </Button>
+                        </StackPanel>
+                        <WrapPanel x:Name="ReactionOptionsPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Sơ đồ" VerticalAlignment="Center" Classes="fieldLabel" Margin="0,0,8,0" />
+                            <ComboBox x:Name="ReactionKindPicker" Classes="field" Width="204" Margin="0,0,8,0" SelectedIndex="0">
+                                <ComboBoxItem Content="Mũi tên thuận" />
+                                <ComboBoxItem Content="Cân bằng" />
+                                <ComboBoxItem Content="Văn bản" />
+                                <ComboBoxItem Content="Dấu cộng" />
+                                <ComboBoxItem Content="Cặp electron (2e⁻)" ToolTip.Tip="Mũi tên cong đầu đầy: biểu diễn chuyển một cặp electron." />
+                                <ComboBoxItem Content="Electron đơn (1e⁻)" ToolTip.Tip="Fishhook: mũi tên cong một nhánh đầu cho một electron." />
+                            </ComboBox>
+                            <CheckBox x:Name="MechanismSnapInput" Classes="field" Content="Bám Atom/Bond" IsChecked="True" IsVisible="False"
+                                      ToolTip.Tip="Hai đầu đi theo Atom/Bond. Tắt để đặt tự do. Kéo thân sẽ bỏ điểm bám; kéo đầu mút để bám lại." />
+                        </WrapPanel>
+                        <StackPanel x:Name="FragmentOptionsPanel" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button x:Name="SelectMoleculeButton" Classes="command outlined" Content="Molecule" Click="SelectMoleculeClick" ToolTip.Tip="Chọn Molecule liên thông (hoặc nhấp đúp Atom/Bond)" />
+                            <Button x:Name="CopyMoleculeButton" Classes="command icon" Click="CopyMoleculeClick" ToolTip.Tip="Sao chép Molecule đã chọn (Ctrl/Cmd+C)" AutomationProperties.Name="Sao chép Molecule">
+                                <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Copy}" />
+                            </Button>
+                            <Button x:Name="PasteMoleculeButton" Classes="command icon" Click="PasteMoleculeClick" ToolTip.Tip="Dán Molecule (Ctrl/Cmd+V)" AutomationProperties.Name="Dán Molecule">
+                                <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Paste}" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel x:Name="RotationOptionsPanel" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="False">
+                            <TextBlock Text="Xoay" Classes="fieldLabel" />
+                            <NumericUpDown x:Name="MoleculeRotationInput" Classes="field" Width="128" Minimum="0.1" Maximum="360" Increment="15" Value="15" FormatString="0.##" ToolTip.Tip="Góc xoay (độ), quanh tâm Molecule đã chọn" AutomationProperties.Name="Góc xoay Molecule" />
+                            <TextBlock Text="°" Classes="fieldLabel" />
+                            <Button x:Name="RotateMoleculeLeftButton" Classes="command icon" Tag="-1" Click="RotateSelectionClick" ToolTip.Tip="Xoay Molecule sang trái theo góc đã nhập" AutomationProperties.Name="Xoay Molecule sang trái">
+                                <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Rotate}" />
+                            </Button>
+                            <Button x:Name="RotateMoleculeRightButton" Classes="command icon" Tag="1" Click="RotateSelectionClick" ToolTip.Tip="Xoay Molecule sang phải theo góc đã nhập" AutomationProperties.Name="Xoay Molecule sang phải">
+                                <PathIcon Width="16" Height="16" Data="{StaticResource Icon.RotateRight}" />
+                            </Button>
+                        </StackPanel>
+                        <Button x:Name="StructureToolsButton" Classes="command outlined" Content="Cấu trúc" IsVisible="False" ToolTip.Tip="Nhóm, lật Chair và ngoặc đơn vị lặp">
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="palette">
+                                    <StackPanel Width="240" Spacing="8">
+                                        <TextBlock Text="Ký hiệu gắn với cấu trúc" Classes="sectionTitle" />
+                                        <Button x:Name="ExpandGroupButton" Content="Bung nhóm" Click="ExpandGroupClick" Classes="command" />
+                                        <Button x:Name="CollapseGroupButton" Content="Thu gọn nhóm" Click="CollapseGroupClick" Classes="command" />
+                                        <Button x:Name="FlipChairButton" Content="Lật Chair" Click="FlipChairClick" Classes="command" />
+                                        <Button x:Name="SelectBackAtomButton" Content="Chọn Atom phía sau (Newman)" Click="SelectBackAtomClick" Classes="command" />
+                                        <TextBlock Text="Ngoặc / đơn vị lặp" Classes="fieldLabel" />
+                                        <ComboBox x:Name="BracketKindInput" HorizontalAlignment="Stretch" SelectedIndex="0" Classes="field">
+                                            <ComboBoxItem Content="[ Ngoặc vuông ]" />
+                                            <ComboBoxItem Content="( Ngoặc tròn )" />
+                                            <ComboBoxItem Content="Ngoặc nhọn" />
+                                        </ComboBox>
+                                        <TextBox x:Name="BracketRepeatInput" PlaceholderText="Nhãn lặp, ví dụ n hoặc m" Classes="field" />
+                                        <TextBlock Text="Điện tích của nhóm trong ngoặc" Classes="fieldLabel" />
+                                        <NumericUpDown x:Name="BracketChargeInput" Minimum="-24" Maximum="24" FormatString="0" Value="0" Classes="field" />
+                                        <Button Content="Áp dụng ngoặc" Click="ApplyBracketClick" Classes="command" />
+                                        <Button x:Name="RemoveBracketButton" Content="Xóa ngoặc" Click="RemoveBracketClick" Classes="command" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <CheckBox x:Name="ShowCarbonLabelCheckBox" Content="Hiện C" IsEnabled="False" VerticalAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Hiện hoặc ẩn C đang chọn. Carbon mang điện tích luôn hiện nhãn." Classes="field" />
+                    </WrapPanel>
+                </Border>
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                    <controls:MoleculeCanvas x:Name="Canvas" PaperBrush="{DynamicResource Brush.Canvas}" GridBrush="{DynamicResource Brush.Grid}" />
+                    <Border x:Name="InspectorDock" Grid.Column="1" IsVisible="False" Width="{StaticResource Size.Inspector}" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="1,0,0,0">
+                        <Grid RowDefinitions="Auto,*">
+                            <Border Height="{StaticResource Size.InspectorHeader}" Background="{DynamicResource Brush.Chrome}" Padding="16,8" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                                        <TextBlock x:Name="InspectorTitleLabel" Classes="panelTitle" Text="Thuộc tính" />
+                                        <TextBlock x:Name="InspectorDescriptionLabel" Classes="caption" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="command icon" Click="CloseInspectorClick" AutomationProperties.Name="Đóng thuộc tính" ToolTip.Tip="Đóng thuộc tính và bỏ chọn">
+                                        <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Close}" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            <Grid Grid.Row="1">
+                                <Border x:Name="AtomEditorPanel" IsVisible="False">
+                                    <Grid RowDefinitions="*,Auto">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                            <StackPanel Spacing="20" Margin="16">
+                                                <StackPanel Spacing="12">
+                                                    <TextBlock Classes="sectionTitle" Text="Thông tin cơ bản" />
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Element" />
+                                                        <TextBox x:Name="AtomElementInput" Classes="field" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                                        <StackPanel Spacing="4">
+                                                            <TextBlock Classes="fieldLabel" Text="Formal charge" />
+                                                            <NumericUpDown x:Name="AtomChargeInput" Minimum="-16" Maximum="16" FormatString="0" Classes="field" HorizontalAlignment="Stretch" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Spacing="4">
+                                                            <TextBlock Classes="fieldLabel" Text="Isotope mass" />
+                                                            <NumericUpDown x:Name="AtomIsotopeInput" Minimum="0" Maximum="400" FormatString="0" Classes="field" HorizontalAlignment="Stretch" ToolTip.Tip="Nhập số khối isotope; 0 để không ghi isotope." />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </StackPanel>
+                                                <StackPanel Spacing="8">
+                                                    <TextBlock Classes="sectionTitle" Text="Hydrogen" />
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <CheckBox x:Name="AutoHydrogenInput" Content="Tự tính số H" IsChecked="True" Classes="field" HorizontalAlignment="Stretch" />
+                                                        <TextBlock x:Name="AutomaticHydrogenSummary" Grid.Column="1" Classes="caption" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                    <StackPanel x:Name="ManualHydrogenField" Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Số H trên nhãn" />
+                                                        <NumericUpDown x:Name="AtomHydrogenInput" Minimum="0" Maximum="12" FormatString="0" IsEnabled="False" Classes="field" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                    <CheckBox x:Name="ShowHydrogenInput" Content="Hiện H trên nhãn" IsChecked="True" Classes="field" HorizontalAlignment="Stretch" />
+                                                    <CheckBox x:Name="IsotopeSymbolInput" Content="Dùng D/T cho H" IsChecked="True" Classes="field" HorizontalAlignment="Stretch" />
+                                                </StackPanel>
+                                                <StackPanel Spacing="12">
+                                                    <TextBlock Classes="sectionTitle" Text="Electrons" />
+                                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                                        <StackPanel Spacing="4">
+                                                            <TextBlock Classes="fieldLabel" Text="Lone pairs" />
+                                                            <NumericUpDown x:Name="AtomLonePairInput" Minimum="0" Maximum="8" FormatString="0" Classes="field" HorizontalAlignment="Stretch" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Spacing="4">
+                                                            <TextBlock Classes="fieldLabel" Text="Unpaired e⁻" />
+                                                            <NumericUpDown x:Name="AtomRadicalInput" Minimum="0" Maximum="8" FormatString="0" Classes="field" HorizontalAlignment="Stretch" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Partial charge" />
+                                                        <ComboBox x:Name="AtomPartialChargeInput" Classes="field" HorizontalAlignment="Stretch">
+                                                            <ComboBoxItem Content="Không" />
+                                                            <ComboBoxItem Content="δ+" />
+                                                            <ComboBoxItem Content="δ−" />
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <StackPanel Spacing="12">
+                                                    <TextBlock Classes="sectionTitle" Text="Nhãn" />
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Nhãn cấu hình" />
+                                                        <ComboBox x:Name="AtomStereoInput" ToolTip.Tip="Nhãn do bạn đặt; ứng dụng chưa tự tính cấu hình." Classes="field" HorizontalAlignment="Stretch">
+                                                            <ComboBoxItem Content="Không" />
+                                                            <ComboBoxItem Content="R" />
+                                                            <ComboBoxItem Content="S" />
+                                                            <ComboBoxItem Content="r" />
+                                                            <ComboBoxItem Content="s" />
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Loại nhãn" />
+                                                        <ComboBox x:Name="AtomLabelKindInput" Classes="field" HorizontalAlignment="Stretch">
+                                                            <ComboBoxItem Content="Element" />
+                                                            <ComboBoxItem Content="Nhóm biến (R, X…)" />
+                                                            <ComboBoxItem Content="Điểm nối (*)" />
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                    <StackPanel x:Name="QueryLabelField" Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Tên nhóm biến" />
+                                                        <TextBox x:Name="AtomQueryInput" PlaceholderText="R, R1, X…" Classes="field" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                        <Border Grid.Row="1" Classes="inspectorFooter">
+                                            <Button Classes="command primary" MinWidth="96" Content="Áp dụng" Click="ApplyAtomNotationClick" HorizontalAlignment="Right" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <Border x:Name="BondEditorPanel" IsVisible="False">
+                                    <Grid RowDefinitions="*,Auto">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                            <StackPanel Spacing="20" Margin="16">
+                                                <StackPanel Spacing="12">
+                                                    <TextBlock Classes="sectionTitle" Text="Ký hiệu" />
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Nhãn cấu hình" />
+                                                        <ComboBox x:Name="BondStereoInput" Classes="field" HorizontalAlignment="Stretch">
+                                                            <ComboBoxItem Content="Không" />
+                                                            <ComboBoxItem Content="E" />
+                                                            <ComboBoxItem Content="Z" />
+                                                            <ComboBoxItem Content="cis" />
+                                                            <ComboBoxItem Content="trans" />
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                    <CheckBox x:Name="BondDirectionInput" Content="Đảo mũi tên Coordinate" Classes="field" HorizontalAlignment="Stretch" />
+                                                </StackPanel>
+                                                <StackPanel x:Name="ChairSubstituentPanel" Spacing="12" IsVisible="False">
+                                                    <TextBlock Classes="sectionTitle" Text="Nhóm thế trên Chair" />
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Mặt của Ring" />
+                                                        <ComboBox x:Name="ChairFaceInput" SelectedIndex="0" Classes="field" HorizontalAlignment="Stretch">
+                                                            <ComboBoxItem Content="Up" />
+                                                            <ComboBoxItem Content="Down" />
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Vị trí" />
+                                                        <ComboBox x:Name="ChairRoleInput" SelectedIndex="0" Classes="field" HorizontalAlignment="Stretch">
+                                                            <ComboBoxItem Content="Axial" />
+                                                            <ComboBoxItem Content="Equatorial" />
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                    <Button Classes="command outlined" Content="Áp dụng vị trí" Click="ApplyChairFaceClick" HorizontalAlignment="Left" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                        <Border Grid.Row="1" Classes="inspectorFooter">
+                                            <Button Classes="command primary" MinWidth="96" Content="Áp dụng" Click="ApplyBondNotationClick" HorizontalAlignment="Right" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <Border x:Name="DiagramEditorPanel" IsVisible="False">
+                                    <Grid RowDefinitions="*,Auto">
+                                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                            <StackPanel Spacing="20" Margin="16">
+                                                <StackPanel x:Name="MechanismFields" Spacing="12" IsVisible="False">
+                                                    <TextBlock x:Name="MechanismDescriptionLabel" Classes="caption" TextWrapping="Wrap" />
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Độ cong" />
+                                                        <NumericUpDown x:Name="MechanismBendInput" Classes="field" Minimum="-2" Maximum="2" Increment="0.05" FormatString="0.##" Value="0.35" />
+                                                    </StackPanel>
+                                                    <Button Classes="command outlined" Content="Đảo phía cong" Click="FlipMechanismClick" HorizontalAlignment="Left" />
+                                                    <TextBlock x:Name="MechanismAttachmentLabel" Classes="caption" TextWrapping="Wrap" />
+                                                    <Button x:Name="DetachMechanismButton" Classes="command outlined" Content="Bỏ điểm bám" Click="DetachMechanismClick" HorizontalAlignment="Left" />
+                                                    <TextBlock Classes="caption" Text="Kéo nút hình thoi để uốn; kéo hai nút tròn để đổi điểm bám. Kéo thân để di chuyển tự do." TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <StackPanel x:Name="DiagramTextFields" Spacing="4">
+                                                    <TextBlock Classes="fieldLabel" Text="Văn bản" />
+                                                    <TextBox x:Name="DiagramTextInput" AcceptsReturn="True" TextWrapping="Wrap" Classes="field multiline" HorizontalAlignment="Stretch" />
+                                                </StackPanel>
+                                                <StackPanel x:Name="DiagramArrowFields" Spacing="16">
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Phía trên — Reagents" />
+                                                        <TextBox x:Name="DiagramAboveInput" PlaceholderText="Reagents / catalyst" AcceptsReturn="True" TextWrapping="Wrap" Classes="field multiline" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Classes="fieldLabel" Text="Phía dưới — điều kiện" />
+                                                        <TextBox x:Name="DiagramBelowInput" PlaceholderText="Dung môi / nhiệt độ" AcceptsReturn="True" TextWrapping="Wrap" Classes="field multiline" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                        <Border Grid.Row="1" Classes="inspectorFooter">
+                                            <Button Classes="command primary" MinWidth="96" Content="Áp dụng" Click="ApplyDiagramClick" HorizontalAlignment="Right" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+        <Border Grid.Row="2" Height="{StaticResource Size.Footer}" Padding="12,0,8,0" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                <TextBlock x:Name="StatusLabel" Classes="caption" MaxWidth="360" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="ToolHintLabel" Grid.Column="1" Classes="caption" Margin="16,0" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="FitDrawingButton" Classes="command icon smallIcon" Click="FitDrawingClick" AutomationProperties.Name="Vừa khung bản vẽ" ToolTip.Tip="Vừa khung bản vẽ (Home)">
+                        <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Fit}" />
+                    </Button>
+                    <TextBlock x:Name="ZoomLabel" Classes="caption" Text="100%" MinWidth="36" ToolTip.Tip="Chụm/tách ngón hoặc Ctrl/Cmd+cuộn để thu phóng. Vuốt hoặc Space+kéo để di chuyển khung nhìn." />
+                    <Button x:Name="ResetZoomButton" Classes="command icon smallIcon" Click="ResetZoomClick" AutomationProperties.Name="Đặt lại khung nhìn" ToolTip.Tip="Đặt lại khung nhìn về 100%">
+                        <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Rotate}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

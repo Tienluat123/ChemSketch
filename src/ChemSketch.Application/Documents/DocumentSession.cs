@@ -22,6 +22,12 @@ public sealed class DocumentSession
     public bool IsDirty => currentRevision != savedRevision;
     public bool CanUndo => undoHistory.Count > 0;
     public bool CanRedo => redoHistory.Count > 0;
+    public long Revision => currentRevision;
+
+    public void MarkRecovered()
+    {
+        currentRevision = ++nextRevision;
+    }
 
     public void Execute(IDocumentCommand command)
     {
@@ -30,6 +36,7 @@ public sealed class DocumentSession
         try
         {
             command.Execute(this);
+            Document.SynchronizeMechanisms();
         }
         catch
         {

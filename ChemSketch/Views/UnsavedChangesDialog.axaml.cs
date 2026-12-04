@@ -10,7 +10,9 @@ public partial class UnsavedChangesDialog : Window
         InitializeComponent();
     }
 
-    private void CancelClick(object? sender, RoutedEventArgs args) => Close(false);
+    private void CancelClick(object? sender, RoutedEventArgs args) => Close(UnsavedChangesDecision.Cancel);
 
-    private void OpenWithoutSavingClick(object? sender, RoutedEventArgs args) => Close(true);
+    private void OpenWithoutSavingClick(object? sender, RoutedEventArgs args) => Close(UnsavedChangesDecision.Discard);
+
+    private void SaveClick(object? sender, RoutedEventArgs args) => Close(UnsavedChangesDecision.Save);
 }

@@ -1,5 +1,7 @@
 # ChemSketch - Product Proposal
 
+> Trạng thái hiện tại: editor 2D đã có xuất PNG/SVG, căn chỉnh, lưu/khôi phục, vừa khung và tra tên/CID qua PubChem có nguồn, không cần API key. Tra cứu là tích hợp bản ghi, chưa phải AI sinh cấu trúc. Xem [CAPABILITIES.md](CAPABILITIES.md), [WORKFLOWS.md](WORKFLOWS.md), [PUBCHEM_LOOKUP.md](PUBCHEM_LOOKUP.md) và [LEARNING_GUIDE.md](LEARNING_GUIDE.md); các mục AI/PDF bên dưới là định hướng dài hạn.
+
 ## 1. Tổng quan
 
 ChemSketch là ứng dụng desktop đa nền tảng viết bằng C#/.NET. Ứng dụng kế thừa nhiều cách tương tác quen thuộc của ChemDraw để người dùng có thể vẽ và chỉnh sửa cấu trúc hóa học dễ dàng.
@@ -33,8 +35,8 @@ ChemSketch kế thừa lõi tương tác của ChemDraw nhưng không đặt m�
 | Chỉnh sửa        | Chọn, di chuyển, sao chép, xóa, đổi liên kết và chỉnh điện tích          | Bắt buộc    |
 | Canvas           | Zoom, pan, căn chỉnh, bố cục và undo/redo                                | Bắt buộc    |
 | Chuỗi phản ứng   | Mũi tên, thuốc thử, dung môi, nhiệt độ, xúc tác và nhiều bước            | Cao         |
-| AI tạo chất      | Nhập tên chất, tạo cấu trúc trên canvas và cho phép chỉnh sửa            | Cao         |
-| Hóa học nâng cao | Stereochemistry, quang hoạt, aromatic bond và cơ chế phản ứng            | Về sau      |
+| AI tạo chất      | Nhập tên chất, tạo cấu trúc trên canvas và cho phép chỉnh sửa            | Sau bộ biểu diễn |
+| Biểu diễn chất   | Nhãn atom, Lewis, đồng vị, nhóm chức, lập thể, hình chiếu, ngoặc/polymer | Ưu tiên hiện tại |
 | Xuất nội dung    | Export PNG và PDF để chèn vào Word, Markdown, LaTeX hoặc tài liệu đề thi | Bắt buộc    |
 
 ### AI tạo cấu trúc từ tên chất
@@ -58,9 +60,9 @@ Kết quả AI phải đi qua bộ phân giải tên chất và kiểm tra hóa 
 | ------------------------ | ---------------------------------------------------------------------- | ------------------------------------------- |
 | Bản 1 - Editor cơ bản    | Canvas, nguyên tử, liên kết, vòng, chọn, di chuyển, xóa, undo/redo     | Vẽ và chỉnh sửa được phân tử cơ bản         |
 | Bản 2 - Editor mở rộng   | Điện tích, đồng vị, chú thích, căn chỉnh và bố cục tự động             | Tạo được hình hóa học rõ ràng, dễ chỉnh sửa |
-| Bản 3 - Chuỗi phản ứng   | Mũi tên, thuốc thử, điều kiện, xúc tác và nhiều bước                   | Vẽ được sơ đồ phản ứng hoàn chỉnh           |
+| Bản 3 - Biểu diễn chất   | Lewis, đồng vị, nhóm, hình chiếu, vòng và ngoặc/polymer               | Dựng được các dạng biểu diễn 2D đã xác định |
 | Bản 4 - AI tạo chất      | Nhập tên chất, tạo cấu trúc, cảnh báo kết quả và chỉnh sửa thủ công    | Tạo nhanh chất hữu cơ từ tên                |
-| Bản 5 - Hóa học nâng cao | Hóa học lập thể, quang hoạt, cơ chế phản ứng và định dạng chuyên ngành | Hỗ trợ các bài hóa hữu cơ nâng cao          |
+| Bản 5 - Tự động hóa nâng cao | Suy luận cấu hình, cơ chế và định dạng chuyên ngành              | Các thuật toán ngoài phần vẽ thủ công      |
 
 ## 6. Scope
 

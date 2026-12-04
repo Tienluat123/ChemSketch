@@ -1,18 +1,19 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="ChemSketch.Views.UnsavedChangesDialog"
-        Title="Unsaved changes"
+        x:Class="ChemSketch.Views.UnsavedChangesDialog" Classes="editorWindow dialog"
+        Title="Thay đổi chưa lưu"
         Width="460"
         SizeToContent="Height"
         CanResize="False"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
-    <StackPanel Margin="20" Spacing="20">
-        <TextBlock Text="Your drawing has unsaved changes. Open the selected file without saving them?"
+    <StackPanel Margin="24" Spacing="24">
+        <TextBlock x:Name="MessageLabel" Text="Bản vẽ có thay đổi chưa lưu. Bạn muốn lưu trước khi tiếp tục?"
                    TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button Content="Cancel" IsCancel="True" IsDefault="True" Click="CancelClick" />
-            <Button Content="Open without saving" Click="OpenWithoutSavingClick" />
+            <Button Classes="command" Content="Hủy" IsCancel="True" Click="CancelClick" />
+            <Button Classes="command danger" Content="Bỏ thay đổi" Click="OpenWithoutSavingClick" />
+            <Button Classes="command primary" Content="Lưu" IsDefault="True" Click="SaveClick" />
         </StackPanel>
     </StackPanel>
 </Window>

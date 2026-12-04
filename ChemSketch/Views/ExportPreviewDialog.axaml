@@ -1,0 +1,71 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:ChemSketch.Controls"
+        x:Class="ChemSketch.Views.ExportPreviewDialog" Classes="editorWindow dialog"
+        Title="Xuất bản vẽ" Width="800" Height="560" MinWidth="640" MinHeight="440"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <Grid Margin="16" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <StackPanel Spacing="4">
+            <TextBlock Text="Xuất bản vẽ" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" />
+            <TextBlock Text="Xem trước hình và kiểm tra thiết lập trước khi lưu hoặc sao chép." Classes="caption" TextWrapping="Wrap" />
+        </StackPanel>
+        <Grid Grid.Row="1" ColumnDefinitions="192,*" ColumnSpacing="16">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Định dạng" Classes="fieldLabel" />
+                        <ComboBox x:Name="FormatInput" Classes="field" SelectedIndex="0" AutomationProperties.Name="Định dạng hình xuất">
+                            <ComboBoxItem Content="PNG · ảnh" />
+                            <ComboBoxItem Content="SVG · vector" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Nội dung" Classes="fieldLabel" />
+                        <ComboBox x:Name="ScopeInput" Classes="field" SelectedIndex="0" AutomationProperties.Name="Nội dung xuất">
+                            <ComboBoxItem Content="Toàn bộ bản vẽ" />
+                            <ComboBoxItem x:Name="SelectionScopeItem" Content="Phần đã chọn" />
+                        </ComboBox>
+                        <TextBlock x:Name="ScopeHint" Classes="caption" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <CheckBox x:Name="TransparentInput" Content="Nền trong suốt" IsChecked="True" Classes="field" />
+                        <TextBlock Text="Ô caro chỉ giúp nhận biết vùng trong suốt, không nằm trong hình xuất." Classes="caption" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Độ phân giải PNG" Classes="fieldLabel" />
+                        <ComboBox x:Name="ScaleInput" Classes="field" SelectedIndex="1" AutomationProperties.Name="Hệ số độ phân giải PNG">
+                            <ComboBoxItem Content="1×" />
+                            <ComboBoxItem Content="2×" />
+                            <ComboBoxItem Content="3×" />
+                            <ComboBoxItem Content="4×" />
+                        </ComboBox>
+                        <TextBlock x:Name="ScaleHint" Classes="caption" TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+            <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+                <TextBlock Text="Xem trước bản xuất" Classes="sectionTitle" />
+                <Border Grid.Row="1" Background="{DynamicResource Brush.Chrome}" BorderBrush="{DynamicResource Brush.Stroke}"
+                        BorderThickness="1" CornerRadius="{StaticResource Radius.Popup}" Padding="16" ClipToBounds="True">
+                    <Grid>
+                        <TextBlock x:Name="EmptyPreviewLabel" Text="Bản vẽ chưa có nội dung để xuất." Classes="caption" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16" />
+                        <Viewbox x:Name="PreviewViewport" Stretch="Uniform" IsVisible="False">
+                            <Border BorderBrush="{DynamicResource Brush.StrokeStrong}" BorderThickness="1">
+                                <Grid>
+                                    <controls:TransparencyBackdrop LightBrush="{DynamicResource Brush.Surface}" DarkBrush="{DynamicResource Brush.Hover}" IsHitTestVisible="False" />
+                                    <ContentControl x:Name="ExportPreview" IsHitTestVisible="False" />
+                                </Grid>
+                            </Border>
+                        </Viewbox>
+                    </Grid>
+                </Border>
+                <TextBlock x:Name="SizeSummaryLabel" Grid.Row="2" Classes="caption" TextWrapping="Wrap" />
+            </Grid>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock x:Name="ExportStatus" Classes="caption" Text="Sẵn sàng xuất." TextWrapping="Wrap" MaxHeight="40" Margin="0,0,8,0" />
+            <Button x:Name="CloseButton" Grid.Column="1" Content="Đóng" Classes="command" IsCancel="True" Click="CloseClick" />
+            <Button x:Name="CopyImageButton" Grid.Column="2" Content="Sao chép hình" Classes="command outlined" Click="CopyImageClick" />
+            <Button x:Name="SaveImageButton" Grid.Column="3" Content="Lưu PNG…" Classes="command primary" Click="SaveImageClick" />
+        </Grid>
+    </Grid>
+</Window>

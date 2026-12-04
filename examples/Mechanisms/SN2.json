@@ -1,0 +1,419 @@
+{
+  "formatVersion": 4,
+  "document": {
+    "id": "b8daec65-8071-46d2-8787-dec98fb777e9",
+    "title": "SN2 \u00B7 hydroxide v\u00E0 bromomethane",
+    "molecules": [
+      {
+        "origins": [],
+        "groups": [],
+        "brackets": [],
+        "projections": [],
+        "substituents": [],
+        "atoms": [
+          {
+            "id": "d47919bc-43eb-41c4-81bf-5abe967d6170",
+            "element": {
+              "symbol": "O",
+              "atomicNumber": 8
+            },
+            "position": {
+              "x": 90,
+              "y": 150
+            },
+            "charge": -1,
+            "showCarbonLabel": false,
+            "notation": {
+              "isotopeMass": null,
+              "hydrogenCount": 1,
+              "showHydrogens": true,
+              "useIsotopeSymbol": true,
+              "lonePairCount": 3,
+              "radicalElectrons": 0,
+              "partialCharge": "None",
+              "labelKind": "Element",
+              "queryLabel": "R",
+              "stereoLabel": ""
+            }
+          }
+        ],
+        "bonds": [],
+        "rings": []
+      },
+      {
+        "origins": [],
+        "groups": [],
+        "brackets": [],
+        "projections": [],
+        "substituents": [],
+        "atoms": [
+          {
+            "id": "5b48b3a2-e8ff-447a-bcd1-9eb297fe8b0b",
+            "element": {
+              "symbol": "C",
+              "atomicNumber": 6
+            },
+            "position": {
+              "x": 265,
+              "y": 150
+            },
+            "charge": 0,
+            "showCarbonLabel": true,
+            "notation": {
+              "isotopeMass": null,
+              "hydrogenCount": 3,
+              "showHydrogens": true,
+              "useIsotopeSymbol": true,
+              "lonePairCount": 0,
+              "radicalElectrons": 0,
+              "partialCharge": "None",
+              "labelKind": "Element",
+              "queryLabel": "R",
+              "stereoLabel": ""
+            }
+          },
+          {
+            "id": "e6d3d6c2-394f-470e-98cb-35395d1ef679",
+            "element": {
+              "symbol": "Br",
+              "atomicNumber": 35
+            },
+            "position": {
+              "x": 365,
+              "y": 150
+            },
+            "charge": 0,
+            "showCarbonLabel": false,
+            "notation": {
+              "isotopeMass": null,
+              "hydrogenCount": null,
+              "showHydrogens": true,
+              "useIsotopeSymbol": true,
+              "lonePairCount": 3,
+              "radicalElectrons": 0,
+              "partialCharge": "None",
+              "labelKind": "Element",
+              "queryLabel": "R",
+              "stereoLabel": ""
+            }
+          }
+        ],
+        "bonds": [
+          {
+            "id": "04a8e51e-89da-4a63-8708-63dbf7aa4a5f",
+            "startAtomId": "5b48b3a2-e8ff-447a-bcd1-9eb297fe8b0b",
+            "endAtomId": "e6d3d6c2-394f-470e-98cb-35395d1ef679",
+            "order": "Single",
+            "style": "Plain",
+            "stereoReversed": false,
+            "kind": "Covalent",
+            "directionReversed": false,
+            "stereoLabel": "",
+            "isStructural": true
+          }
+        ],
+        "rings": []
+      },
+      {
+        "origins": [],
+        "groups": [],
+        "brackets": [],
+        "projections": [],
+        "substituents": [],
+        "atoms": [
+          {
+            "id": "0f80dcec-9010-4566-b1b8-48a344cb5904",
+            "element": {
+              "symbol": "C",
+              "atomicNumber": 6
+            },
+            "position": {
+              "x": 670,
+              "y": 150
+            },
+            "charge": 0,
+            "showCarbonLabel": true,
+            "notation": {
+              "isotopeMass": null,
+              "hydrogenCount": 3,
+              "showHydrogens": true,
+              "useIsotopeSymbol": true,
+              "lonePairCount": 0,
+              "radicalElectrons": 0,
+              "partialCharge": "None",
+              "labelKind": "Element",
+              "queryLabel": "R",
+              "stereoLabel": ""
+            }
+          },
+          {
+            "id": "6d5dbc88-5efe-4edc-aa1c-bfaf197c49ec",
+            "element": {
+              "symbol": "O",
+              "atomicNumber": 8
+            },
+            "position": {
+              "x": 770,
+              "y": 150
+            },
+            "charge": 0,
+            "showCarbonLabel": false,
+            "notation": {
+              "isotopeMass": null,
+              "hydrogenCount": 1,
+              "showHydrogens": true,
+              "useIsotopeSymbol": true,
+              "lonePairCount": 2,
+              "radicalElectrons": 0,
+              "partialCharge": "None",
+              "labelKind": "Element",
+              "queryLabel": "R",
+              "stereoLabel": ""
+            }
+          }
+        ],
+        "bonds": [
+          {
+            "id": "d0e1d5d8-6095-4e49-a69d-f413df6c6c3e",
+            "startAtomId": "0f80dcec-9010-4566-b1b8-48a344cb5904",
+            "endAtomId": "6d5dbc88-5efe-4edc-aa1c-bfaf197c49ec",
+            "order": "Single",
+            "style": "Plain",
+            "stereoReversed": false,
+            "kind": "Covalent",
+            "directionReversed": false,
+            "stereoLabel": "",
+            "isStructural": true
+          }
+        ],
+        "rings": []
+      },
+      {
+        "origins": [],
+        "groups": [],
+        "brackets": [],
+        "projections": [],
+        "substituents": [],
+        "atoms": [
+          {
+            "id": "98e65b6b-2910-4f83-826e-61e9321a8aca",
+            "element": {
+              "symbol": "Br",
+              "atomicNumber": 35
+            },
+            "position": {
+              "x": 930,
+              "y": 150
+            },
+            "charge": -1,
+            "showCarbonLabel": false,
+            "notation": {
+              "isotopeMass": null,
+              "hydrogenCount": 0,
+              "showHydrogens": true,
+              "useIsotopeSymbol": true,
+              "lonePairCount": 4,
+              "radicalElectrons": 0,
+              "partialCharge": "None",
+              "labelKind": "Element",
+              "queryLabel": "R",
+              "stereoLabel": ""
+            }
+          }
+        ],
+        "bonds": [],
+        "rings": []
+      }
+    ],
+    "diagramItems": [
+      {
+        "id": "fc5cde54-5424-4c00-b8b0-1e93b1dbe646",
+        "kind": "Text",
+        "start": {
+          "x": 20,
+          "y": 10
+        },
+        "end": {
+          "x": 20,
+          "y": 10
+        },
+        "text": "SN2 \u00B7 Hai m\u0169i t\u00EAn c\u00F9ng bi\u1EC3u di\u1EC5n m\u1ED9t b\u01B0\u1EDBc",
+        "aboveText": "",
+        "belowText": "",
+        "bend": 0,
+        "startAnchor": null,
+        "endAnchor": null,
+        "isElectronFlow": false
+      },
+      {
+        "id": "13596d58-70cb-4e77-a4c0-fd333a98d67a",
+        "kind": "Text",
+        "start": {
+          "x": 20,
+          "y": 235
+        },
+        "end": {
+          "x": 20,
+          "y": 235
+        },
+        "text": "1. C\u1EB7p electron tr\u00EAn O t\u1EA5n c\u00F4ng C.   2. C\u1EB7p electron c\u1EE7a Bond C\u2013Br chuy\u1EC3n v\u1EC1 Br.",
+        "aboveText": "",
+        "belowText": "",
+        "bend": 0,
+        "startAnchor": null,
+        "endAnchor": null,
+        "isElectronFlow": false
+      },
+      {
+        "id": "307e1e6d-6ecd-42db-9312-2bfe7e135666",
+        "kind": "Text",
+        "start": {
+          "x": 20,
+          "y": 265
+        },
+        "end": {
+          "x": 20,
+          "y": 265
+        },
+        "text": "C\u00E1c m\u0169i t\u00EAn l\u00E0 annotation; s\u1EA3n ph\u1EA9m \u0111\u01B0\u1EE3c v\u1EBD ri\u00EAng \u0111\u1EC3 gi\u1EA3i th\u00EDch c\u01A1 ch\u1EBF.",
+        "aboveText": "",
+        "belowText": "",
+        "bend": 0,
+        "startAnchor": null,
+        "endAnchor": null,
+        "isElectronFlow": false
+      },
+      {
+        "id": "909026d7-ecb4-4cc8-8a2d-f5721bd70b1b",
+        "kind": "Plus",
+        "start": {
+          "x": 175,
+          "y": 136
+        },
+        "end": {
+          "x": 175,
+          "y": 136
+        },
+        "text": "",
+        "aboveText": "",
+        "belowText": "",
+        "bend": 0,
+        "startAnchor": null,
+        "endAnchor": null,
+        "isElectronFlow": false
+      },
+      {
+        "id": "69ace7aa-6504-4c67-80a8-2e2841e57c89",
+        "kind": "Plus",
+        "start": {
+          "x": 850,
+          "y": 136
+        },
+        "end": {
+          "x": 850,
+          "y": 136
+        },
+        "text": "",
+        "aboveText": "",
+        "belowText": "",
+        "bend": 0,
+        "startAnchor": null,
+        "endAnchor": null,
+        "isElectronFlow": false
+      },
+      {
+        "id": "8be8f03a-5b4b-407a-a978-259e68be2f0b",
+        "kind": "Arrow",
+        "start": {
+          "x": 440,
+          "y": 150
+        },
+        "end": {
+          "x": 575,
+          "y": 150
+        },
+        "text": "",
+        "aboveText": "SN2",
+        "belowText": "H\u2082O",
+        "bend": 0,
+        "startAnchor": null,
+        "endAnchor": null,
+        "isElectronFlow": false
+      },
+      {
+        "id": "68f4897c-2f14-484d-8c07-567f2ac9a975",
+        "kind": "ElectronPairArrow",
+        "start": {
+          "x": 90,
+          "y": 130
+        },
+        "end": {
+          "x": 265,
+          "y": 150
+        },
+        "text": "",
+        "aboveText": "",
+        "belowText": "",
+        "bend": -0.35,
+        "startAnchor": {
+          "kind": "Atom",
+          "targetId": "d47919bc-43eb-41c4-81bf-5abe967d6170",
+          "offset": {
+            "x": 0,
+            "y": -20
+          },
+          "fraction": 0.5,
+          "referenceBondId": null
+        },
+        "endAnchor": {
+          "kind": "Atom",
+          "targetId": "5b48b3a2-e8ff-447a-bcd1-9eb297fe8b0b",
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "fraction": 0.5,
+          "referenceBondId": "04a8e51e-89da-4a63-8708-63dbf7aa4a5f"
+        },
+        "isElectronFlow": true
+      },
+      {
+        "id": "545b9e4b-0922-4f91-b55e-cbb01e2cd000",
+        "kind": "ElectronPairArrow",
+        "start": {
+          "x": 315,
+          "y": 150
+        },
+        "end": {
+          "x": 365,
+          "y": 150
+        },
+        "text": "",
+        "aboveText": "",
+        "belowText": "",
+        "bend": -1,
+        "startAnchor": {
+          "kind": "Bond",
+          "targetId": "04a8e51e-89da-4a63-8708-63dbf7aa4a5f",
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "fraction": 0.5,
+          "referenceBondId": null
+        },
+        "endAnchor": {
+          "kind": "Atom",
+          "targetId": "e6d3d6c2-394f-470e-98cb-35395d1ef679",
+          "offset": {
+            "x": 0,
+            "y": 0
+          },
+          "fraction": 0.5,
+          "referenceBondId": "04a8e51e-89da-4a63-8708-63dbf7aa4a5f"
+        },
+        "isElectronFlow": true
+      }
+    ]
+  }
+}

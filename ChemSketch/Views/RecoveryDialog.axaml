@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ChemSketch.Views.RecoveryDialog" Classes="editorWindow dialog" Title="Khôi phục bản vẽ"
+        Width="480" SizeToContent="Height" CanResize="False" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="24" Spacing="16">
+        <TextBlock Text="Tìm thấy bản vẽ chưa được lưu hoàn tất." Classes="sectionTitle" />
+        <TextBlock x:Name="DraftDescription" TextWrapping="Wrap" MaxHeight="160" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="Khôi phục để tiếp tục chỉnh sửa; bản gốc trên máy chưa bị thay đổi." TextWrapping="Wrap" Classes="caption" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Để sau" Classes="command" IsCancel="True" Click="LaterClick" />
+            <Button Content="Xóa bản nháp" Classes="command danger" Click="DiscardClick" />
+            <Button Content="Khôi phục" Classes="command primary" IsDefault="True" Click="RestoreClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

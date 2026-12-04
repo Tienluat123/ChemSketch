@@ -11,4 +11,5 @@ public readonly record struct Element(string Symbol, int AtomicNumber)
     public static Element Sulfur => new("S", 16);
     public static Element Chlorine => new("Cl", 17);
     public static Element Bromine => new("Br", 35);
+    public static Element Iodine => new("I", 53);
 }
