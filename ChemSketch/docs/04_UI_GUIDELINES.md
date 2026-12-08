@@ -15,6 +15,7 @@ Các form Atom/Bond/sơ đồ ở `Views/Inspectors`; mỗi form giữ nội dun
 | Nút icon thường / icon | 32×32 / icon 16 |
 | Cột công cụ / thanh file / trạng thái | 56 / 48 / 32 |
 | Thanh tùy chọn | Cao tối thiểu 48; padding 12 ngang, 8 dọc; được xuống dòng |
+| Thông báo thao tác | Lề 12, padding 12 ngang/8 dọc, vùng chữ cao tối đa 128 rồi cuộn |
 | Inspector / tiêu đề | Rộng 288 / cao 64 |
 | Bo góc control / popup | 6 / 8 |
 | Group tile / Ring tile / thumbnail Ring | 204×56 / 204×112 / 160×56 |
@@ -45,6 +46,8 @@ Lưới khoảng cách 4: ưu tiên 4/8/12/16/20/24. Label cách field 4, các f
 - Icon dùng `Icon.*`/StreamGeometry, có tooltip và `AutomationProperties.Name`. Ký hiệu C/O/Me giữ dạng chữ.
 - Lưu đậm khi dirty; tên tệp có `*`. Tra cứu đậm trước kết quả; sau có preview, Thêm vào bản vẽ là hành động chính. Menu mở dùng `menuOpen`.
 - Tooltip có hình dùng `ChemistryHelpCard`, trễ 650 ms; ví dụ độc lập, dựng khi hiển thị bằng cùng renderer, không sửa document.
+- Hover làm nổi đúng phạm vi của thao tác sắp thực hiện: Atom/nhóm gắn liền, vùng đã chọn hoặc phần graph liên thông. Click và hover dùng chung hit-test, kể cả điểm điều khiển mũi tên. Giữ Shift/Ctrl/Cmd phải phản ánh đúng thao tác chọn thêm. Lời nhắc ở thanh dưới theo vị trí chuột; rời canvas thì trở về hướng dẫn công cụ.
+- `StatusMessage` hiển thị trong dải thông báo ở mép trên canvas, có xuống dòng, cuộn và nút đóng. Dải này không làm đổi kích thước hoặc gốc tọa độ canvas khi xuất hiện, không đè inspector. Hover không ghi đè kết quả thao tác; đóng thông báo không đổi document hoặc lịch sử.
 
 ## Bố cục theo ngữ cảnh
 
@@ -59,6 +62,8 @@ Lưới khoảng cách 4: ưu tiên 4/8/12/16/20/24. Label cách field 4, các f
 ## Kiểm tra khi thay UI
 
 Build rồi xem cửa sổ thật ở **800×500, 1100×720, 1440×720**, gồm không chọn/chọn Atom/Bond/mũi tên và công cụ nhiều tùy chọn. Kiểm tra không chồng control, form cuộn được, Apply hiện, đủ phần chữ trong NumericUpDown, trạng thái/tooltip/phím tắt và lịch sử không đổi do layout.
+
+Kiểm tra phản hồi thay C bằng O, kéo Atom/vùng chọn/cả chất, mảnh rời trong cùng container, Shift, Esc và pan/zoom. Thông báo dài vẫn đọc được, đóng được, không làm bản vẽ nhảy vị trí; hover/đóng thông báo không thay revision, dirty state hoặc Undo.
 
 Dialog Xuất thử ở 640×440/800×560/1000×680; Tra cứu ở 640×440/760×520/900×620. Nếu môi trường không chạy được native, ghi rõ phần chưa xác nhận; tuân thủ [quy tắc test](03_CODE_RULES.md).
 

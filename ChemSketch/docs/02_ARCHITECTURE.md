@@ -56,6 +56,8 @@ Khi kéo, Canvas chỉ giữ preview. Thả chuột mới thực thi một comma
 
 `CanvasNavigationController` giữ pointer capture của pan và quy tắc wheel/pinch; canvas giữ quyết định khi nào gesture vẽ đang hoạt động. Các inspector là UserControl riêng, không còn là các khối form trong `MainWindow.axaml`. Form giữ bản nhập chưa áp dụng qua cập nhật trạng thái; khi model/selection thay đổi, đọc lại đối tượng hiện tại từ ViewModel.
 
+`Input/CanvasSelectionResolver` dùng chung thứ tự hit-test cho click và hover, gồm điểm điều khiển cơ chế, Atom, Bond, sơ đồ rồi Ring. `MoleculeCanvas.Feedback` xác định phạm vi sắp di chuyển từ graph/selection hiện tại và vẽ highlight bằng màu giao diện. `InteractionHintChanged` chỉ cập nhật lời nhắc ở View, không đi qua thông báo thay đổi document. `EditorCanvasPresenter` truyền nguyên tố đang chọn và làm mới phản hồi sau thay đổi công cụ/document. Kết quả thao tác nằm trong `StatusMessage`, hiển thị riêng và có thể đóng mà không tạo Undo.
+
 `DocumentSession` chụp `DeepClone` trước command, đồng bộ điểm bám sau command, rồi đưa trạng thái cũ vào lịch sử Undo. Nếu command thất bại, phiên khôi phục snapshot và không thêm lịch sử. Undo/Redo đổi cả tài liệu và revision. ViewModel bỏ qua thao tác không thay đổi trước khi gọi command.
 
 `DocumentHistory` giữ tối đa 100 bước mặc định, bỏ snapshot cũ nhất khi đầy; constructor của `DocumentSession` cho đổi giới hạn. Đây là giới hạn số bước, không phải ngân sách byte. Sự kiện `Changed` bao gồm sửa, Undo/Redo, đánh dấu đã lưu và khôi phục; đổi session phải gỡ đăng ký session cũ.

@@ -50,37 +50,6 @@ public sealed partial class MoleculeCanvas
         return (position, null);
     }
 
-    private bool TryBeginMechanismInteraction(PointerPressedEventArgs args, Point point)
-    {
-        var item = Document?.DiagramItems.FirstOrDefault(item => item.Id == SelectedDiagramItemId && item.IsElectronFlow);
-        if (item is null)
-            return false;
-        var resolved = MechanismGeometry.Resolve(Document, item);
-        var handles = new[]
-        {
-            resolved.Start,
-            resolved.End,
-            MechanismGeometry.Curve(resolved).At(.5)
-        };
-        for (var index = 0; index < handles.Length; index++)
-            if (Distance(handles[index], point) <= 9 / viewport.Zoom)
-            {
-                BeginDiagramMove(args, point, item);
-                editingEndpoint = index;
-                args.Handled = true;
-                return true;
-            }
-
-        if (DiagramRenderer.Hit(item, point, Document, Appearance))
-        {
-            BeginDiagramMove(args, point, item);
-            args.Handled = true;
-            return true;
-        }
-
-        return false;
-    }
-
     private void UpdateMechanismEdit(Point point)
     {
         var original = MechanismGeometry.Resolve(Document, editingOriginal!);

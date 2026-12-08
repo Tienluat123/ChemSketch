@@ -26,8 +26,9 @@ public sealed partial class MainWindowViewModel
     public string DocumentLocation => CurrentFilePath ?? Session.Document.Title;
     public string UndoDescription => $"Hoàn tác (Ctrl/Cmd+Z): {Session.UndoCount}/{Session.HistoryCapacity} bước";
     public string RedoDescription => $"Làm lại (Ctrl/Cmd+Shift+Z): {Session.RedoCount} bước";
-    public string StatusText => $"{ToolDescription} | {AtomCount} Atom | {BondCount} Bond"
-        + (string.IsNullOrWhiteSpace(StatusMessage) ? "" : " | " + StatusMessage);
+    public string StatusText => $"{ToolDescription} | {AtomCount} Atom | {BondCount} Bond";
+    public bool HasStatusMessage => !string.IsNullOrWhiteSpace(StatusMessage);
+    public void DismissStatusMessage() => StatusMessage = null;
 
     private string ToolDescription => SelectedTool switch
     {
