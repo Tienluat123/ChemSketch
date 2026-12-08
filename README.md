@@ -1,92 +1,85 @@
-# ChemSketch
+<h1 align="center">ChemSketch</h1>
 
-**Vẽ cấu trúc hóa học. Soạn hình cho bài giảng và đề thi.**
+<p align="center">Vẽ hóa học cho bài giảng và đề thi</p>
 
-ChemSketch là ứng dụng desktop giúp bạn dựng phân tử 2D, sơ đồ phản ứng và cơ chế chuyển electron. Từ một cấu trúc đơn giản đến chuỗi chuyển hóa hữu cơ, bạn có thể chỉnh sửa trực tiếp và xuất hình để đưa vào tài liệu.
+<p align="center">
+  <a href="https://github.com/Tienluat123/ChemSketch/releases/latest"><strong>Tải ứng dụng</strong></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="examples">Xem bản vẽ mẫu</a>
+</p>
 
-[**Tải ứng dụng**](https://github.com/Tienluat123/ChemSketch/releases) · [Bản dùng thử](https://github.com/Tienluat123/ChemSketch/actions/workflows/build-release.yml) · [Cách sử dụng](#bắt-đầu) · [Bản vẽ mẫu](#bản-vẽ-mẫu)
+![Giao diện ChemSketch với bản vẽ cơ chế SN2](ChemSketch/docs/images/editor.png)
 
-![ChemSketch: bản vẽ hóa học và bảng chỉnh thuộc tính](ChemSketch/docs/images/editor.png)
+## Vẽ và soạn hình
 
-## Tải ứng dụng
+ChemSketch giúp bạn vẽ phân tử 2D, soạn sơ đồ phản ứng và minh họa cơ chế chuyển electron, sau đó xuất PNG hoặc SVG để đưa vào bài giảng và đề thi
 
-Mở [GitHub Releases](https://github.com/Tienluat123/ChemSketch/releases), chọn phiên bản mới nhất và tải gói **ChemSketch** đúng máy của bạn. Các gói đã kèm .NET, không cần cài thêm SDK hoặc runtime.
+Bạn có thể dựng vòng, gắn nhóm chức, thay nguyên tố trực tiếp trên cấu trúc và thêm các biểu diễn lập thể như Fischer, Newman hay Haworth
 
-| Máy của bạn | Gói tải | Cách mở |
-| --- | --- | --- |
-| Windows x64 | `ChemSketch-…-win-x64.zip` | Giải nén toàn bộ, mở `ChemSketch.exe` |
-| Mac Apple Silicon (M1/M2/M3…) | `ChemSketch-…-osx-arm64.zip` | Giải nén, kéo `ChemSketch.app` vào Applications |
-| Mac Intel | `ChemSketch-…-osx-x64.zip` | Giải nén, kéo `ChemSketch.app` vào Applications |
-| Linux x64 | `ChemSketch-…-linux-x64.tar.gz` | Giải nén, chạy `./ChemSketch` trong phiên desktop |
+Khi cần tìm một chất, nhập tên để tra cứu PubChem rồi xem trước cấu trúc trước khi đưa vào bản vẽ
 
-Gói gồm ứng dụng, mẫu bản vẽ, hướng dẫn mở và thông tin phiên bản. `SHA256SUMS.txt` trong Release dùng để kiểm tra tệp tải về. Linux cần các thư viện desktop/font của hệ thống; macOS hướng tới phiên bản 15 trở lên.
+Chọn kiểu đen trắng cho bản in, màu nguyên tố hoặc trình chiếu, chỉnh font và nét vẽ theo cách bạn muốn
 
-Bản hiện tại chưa có chữ ký nhà phát hành xác minh hoặc Apple notarization. Windows/macOS có thể yêu cầu xác nhận khi mở; trên Mac, kiểm tra đúng nguồn tải rồi dùng **System Settings → Privacy & Security → Open Anyway** nếu hệ thống chặn ứng dụng.
+## Tải về và mở ứng dụng
 
-Muốn thử thay đổi mới, vào **Actions → Build and release → lượt chạy thành công → Artifacts**. Bản dùng thử được giữ trong 3 ngày; cập nhật chỉ gồm tài liệu sẽ không tạo bản dùng thử mới. Bản chính thức được giữ ở Releases.
+Chọn bản phù hợp với máy trong [Release mới nhất](https://github.com/Tienluat123/ChemSketch/releases/latest), giải nén rồi mở ứng dụng
 
-## Bạn có thể làm gì?
+| Máy của bạn | Chọn gói có tên chứa | Cách mở |
+| :--- | :--- | :--- |
+| Windows x64 | `win-x64` | Mở `ChemSketch.exe` |
+| Mac Apple Silicon | `osx-arm64` | Kéo `ChemSketch.app` vào Applications |
+| Mac Intel | `osx-x64` | Kéo `ChemSketch.app` vào Applications |
+| Linux x64 | `linux-x64` | Chạy `./ChemSketch` trong thư mục đã giải nén |
 
-**Dựng cấu trúc hữu cơ**
-Vẽ công thức khung, thay nguyên tố ngay trên đỉnh, nối liên kết đơn/đôi/ba và aromatic. Có 12 mẫu vòng, các dạng Chair/Boat và 54 Group để gắn nhanh.
+Không cần cài thêm .NET, macOS cần phiên bản 15 trở lên
 
-**Biểu diễn lập thể**
-Dùng nêm đặc, nêm đứt, nhãn R/S và E/Z; dựng các hình chiếu Fischer, Newman, Sawhorse và Haworth.
+<details>
+<summary>Thông tin khi mở lần đầu</summary>
 
-**Soạn phản ứng và cơ chế**
-Thêm mũi tên phản ứng, cân bằng, reagents, điều kiện và chú thích. Mũi tên cong 2e⁻ hoặc fishhook 1e⁻ có thể bám Atom/Bond và đi theo cấu trúc khi di chuyển.
+Ứng dụng hiện chưa có chữ ký nhà phát hành xác minh hoặc Apple notarization, nên Windows và macOS có thể hiển thị thông báo khi mở
 
-**Tìm chất theo tên**
-Tra tên chất hoặc CID từ PubChem, xem trước rồi thêm vào bản vẽ. Có gợi ý khi gõ và một số tên Việt thông dụng; không cần API key.
+Trên Mac, sau khi kiểm tra đúng nguồn tải, mở **System Settings → Privacy & Security → Open Anyway** nếu ứng dụng bị chặn
 
-**Chọn kiểu trình bày**
-Bản in đề thi đen trắng, Màu nguyên tố hoặc Trình chiếu. Tùy chỉnh font, cỡ chữ và nét; canvas và hình xuất dùng cùng kiểu đã chọn.
+Linux cần môi trường desktop và font hệ thống, file `SHA256SUMS.txt` trong Release dùng để kiểm tra toàn vẹn gói tải
 
-**Lưu và xuất hình**
-Lưu bản vẽ để chỉnh sửa tiếp, tự tạo bản nháp khôi phục, xem trước và xuất PNG/SVG với nền trắng hoặc trong suốt. Có thể xuất riêng một chất hoặc sao chép hình để dán vào tài liệu.
+</details>
 
-## Bắt đầu
+## Thử một bản vẽ
 
-1. Mở **Tệp → Mở…**, chọn mẫu `examples/Mechanisms/SN2.json` đi kèm gói tải.
-2. Nhấn **Home** hoặc nút Vừa khung cạnh mức zoom để xem toàn bộ.
-3. Kéo một cạnh Bond hoặc bên trong vòng để di chuyển cả chất. Kéo Atom để chỉnh riêng đỉnh.
-4. Vào **Tệp → Kiểu bản vẽ…** để chọn cách trình bày.
-5. Chọn **Xuất…**, xem trước rồi lưu PNG/SVG hoặc sao chép hình.
+Trong ứng dụng, chọn **Tệp → Mở** rồi mở một mẫu trong thư mục `examples` đi kèm gói tải, nhấn **Home** để đưa toàn bộ bản vẽ vào khung nhìn
 
-Các thao tác vẽ, lưu và xuất chạy offline. Tra cứu PubChem cần kết nối Internet.
+[Cơ chế SN2](examples/Mechanisms) minh họa chuyển electron giữa hydroxide và bromomethane
 
-| Thao tác | Phím hoặc cử chỉ |
-| --- | --- |
-| Chỉnh sửa / Atom / Bond / Ring / Sơ đồ | `V` / `A` / `B` / `R` / `T` |
-| Chọn nhanh C / O / N | `C` / `O` / `N` |
-| Tiếp tục công cụ sau khi đặt | Giữ `Shift` ở thao tác cuối |
-| Chọn nhiều đối tượng | Kéo vùng trống hoặc `Shift` + click |
-| Di chuyển khung nhìn | Vuốt hai ngón hoặc `Space` + kéo |
-| Phóng to / thu nhỏ | Chụm/tách hai ngón hoặc `Ctrl/Cmd` + cuộn |
-| Sao chép / dán | `Ctrl/Cmd+C` / `Ctrl/Cmd+V` |
-| Hoàn tác / làm lại | `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z` |
-| Lưu / lưu thành | `Ctrl/Cmd+S` / `Ctrl/Cmd+Shift+S` |
-| Hủy thao tác đang kéo | `Esc` |
+[Quinidine và squaramide](examples/HSGQG-2025-2026-Quinidine) là sơ đồ dựng lại từ đề HSGQG Hóa học 2025–2026
 
-Hướng dẫn chi tiết: [vẽ cấu trúc và cơ chế](ChemSketch/docs/guides/DRAWING.md) · [lưu và xuất hình](ChemSketch/docs/guides/WORKFLOWS.md) · [tra cứu chất](ChemSketch/docs/guides/PUBCHEM.md).
+Bạn có thể sửa trực tiếp, lưu thành bản riêng rồi chọn **Xuất** để xem trước và lưu hình
 
-## Bản vẽ mẫu
+## Sử dụng ChemSketch
 
-| Mẫu | Nội dung |
-| --- | --- |
-| [Cơ chế SN2](examples/Mechanisms) | Hydroxide và bromomethane; minh họa hai mũi tên chuyển cặp electron trong cùng một bước |
-| [Quinidine và squaramide](examples/HSGQG-2025-2026-Quinidine) | Sơ đồ dựng lại từ Câu III, đề HSGQG Hóa 2025–2026; có cấu trúc, reagents và điều kiện |
+Xem hướng dẫn [vẽ cấu trúc và cơ chế](ChemSketch/docs/guides/DRAWING.md), [lưu và xuất hình](ChemSketch/docs/guides/WORKFLOWS.md) hoặc [tra cứu chất](ChemSketch/docs/guides/PUBCHEM.md)
 
-Mỗi mẫu có JSON chỉnh sửa được, PNG/SVG và nguồn đối chiếu. Bạn có thể mở mẫu rồi dùng **Lưu thành…** để tạo tài liệu của riêng mình.
+Vẽ, lưu và xuất hình hoạt động offline, tra cứu PubChem cần kết nối Internet
 
-## Thư viện bài giảng
+<details>
+<summary>Lưu bản vẽ vào thư viện bài giảng</summary>
 
-Lưu các bản vẽ theo tên, chủ đề và mô tả để tìm lại, xem trước và mở tiếp. Tính năng này dùng dịch vụ cục bộ tùy chọn: tải gói **ChemSketch-LessonLibrary** cùng nền tảng trong Release, giải nén và chạy dịch vụ trước khi mở **Tệp → Thư viện bài giảng…**. Danh sách ban đầu trống; lưu bản vẽ đầu tiên bằng **Lưu thành bài mới**.
+Thư viện giúp lưu bản vẽ theo tên, chủ đề và mô tả để tìm lại và mở tiếp
 
-Editor vẫn dùng bình thường khi dịch vụ chưa chạy. Xem [hướng dẫn thư viện](ChemSketch/docs/guides/LESSON_LIBRARY.md).
+Tải thêm gói **ChemSketch-LessonLibrary** đúng nền tảng trong Release, chạy dịch vụ rồi mở **Tệp → Thư viện bài giảng** trong ứng dụng
 
-## Phạm vi
+Xem [hướng dẫn thư viện](ChemSketch/docs/guides/LESSON_LIBRARY.md) để bắt đầu
 
-ChemSketch hỗ trợ soạn hình hóa học 2D. Nhãn lập thể và mũi tên cơ chế do người vẽ chỉ định; ứng dụng chưa tự suy luận sản phẩm, tính R/S theo CIP hoặc mô phỏng 3D. Kiểu trình bày hiện được giữ trong phiên làm việc.
+</details>
 
-Được xây dựng bằng **C# · .NET 10 · Avalonia UI**, tích hợp dữ liệu **PubChem**. [Báo lỗi hoặc góp ý](https://github.com/Tienluat123/ChemSketch/issues).
+<details>
+<summary>Phạm vi hỗ trợ</summary>
+
+ChemSketch là công cụ soạn hình hóa học 2D, nhãn lập thể và mũi tên cơ chế do người vẽ chỉ định
+
+Ứng dụng chưa tự suy luận sản phẩm phản ứng, tính R/S theo CIP hoặc mô phỏng 3D, kiểu trình bày hiện được giữ trong phiên làm việc
+
+</details>
+
+Nếu gặp lỗi hoặc có ý tưởng muốn bổ sung, bạn có thể [gửi góp ý tại đây](https://github.com/Tienluat123/ChemSketch/issues)
+
+<p align="center"><sub>Được xây dựng với C#, .NET 10 và Avalonia UI</sub></p>
