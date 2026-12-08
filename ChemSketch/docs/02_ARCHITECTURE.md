@@ -1,6 +1,6 @@
-# Kiến trúc
+# 02 Kiến trúc
 
-Mô tả code hiện tại. Phạm vi và hướng phát triển nằm ở [CAPABILITIES](CAPABILITIES.md); thứ tự đọc file ở [LEARNING_GUIDE](LEARNING_GUIDE.md).
+Mô tả code hiện tại. Phạm vi và hướng phát triển nằm ở [CAPABILITIES](01_CAPABILITIES.md); thứ tự đọc file ở [LEARNING_GUIDE](00_LEARNING_GUIDE.md).
 
 ## Các tầng
 
@@ -38,7 +38,7 @@ flowchart TD
 | `Rendering/` | Vẽ Atom/Bond, nhãn, Group, hình chiếu và cơ chế |
 | `Presentation/` | Chuyển trạng thái ViewModel sang canvas tùy biến; không sửa document |
 | `Export/` | Tạo PNG/SVG bằng renderer chung |
-| `Themes/` | Token và style; xem [UI_GUIDELINES](UI_GUIDELINES.md) |
+| `Themes/` | Token và style; xem [UI_GUIDELINES](04_UI_GUIDELINES.md) |
 
 ## Dữ liệu
 
@@ -68,10 +68,10 @@ Khi kéo, Canvas chỉ giữ preview. Thả chuột mới thực thi một comma
 - `DocumentDrawingBounds` đo cả nhãn và đường cong. Preview xuất, PNG/SVG và Vừa khung dùng chung renderer/vùng đo ở desktop.
 - `Rendering/Styles/DrawingStyle` là cấu hình hiển thị bất biến của desktop. `MainWindowViewModel.DrawingAppearance` giữ kiểu trong phiên, presenter truyền vào canvas; preview/export và hit-test sơ đồ nhận cùng kiểu để đo đúng font. Đổi kiểu không đi qua command hoặc sửa JSON/graph/lịch sử.
 - `MoleculeRenderIndex` tạo bảng tra Atom/vị trí/cạnh vòng cho từng frame. `AtomLabelRenderer` dùng cache tối đa 512 mẫu nhãn theo nguyên tố/notation/H/charge/alias; nhãn đo tương đối tại gốc rồi dịch khi vẽ. Key theo frame được dựng lại sau thay đổi graph/preview; thay kiểu tạo renderer mới. Cache không chứa tọa độ tài liệu.
-- Thư viện: `LessonLibraryViewModel` → `ILessonLibrary` → HTTP client Infrastructure → API → `LessonLibraryService` → `ILessonRepository`. API kiểm tra bản vẽ bằng cùng `IDocumentSerializer`; file được thay thế nguyên tử và cập nhật/xóa đối chiếu phiên bản. Xem [thư viện bài giảng](guides/LESSON_LIBRARY.md).
+- Thư viện: `LessonLibraryViewModel` → `ILessonLibrary` → HTTP client Infrastructure → API → `LessonLibraryService` → `ILessonRepository`. API kiểm tra bản vẽ bằng cùng `IDocumentSerializer`; file được thay thế nguyên tử và cập nhật/xóa đối chiếu phiên bản. Xem [thư viện bài giảng](guides/04_LESSON_LIBRARY.md).
 
 ## Điểm cần cân nhắc khi cải tiến
 
 Snapshot toàn tài liệu giúp Undo/Redo dễ hiểu nhưng vẫn tốn bộ nhớ khi bản vẽ lớn; giới hạn số bước không thay cho giới hạn dung lượng. Các partial nhóm code của cùng một class; chúng không tự giảm số trách nhiệm của class. Khi refactor, đánh giá từng luồng và giữ nguyên hành vi trước khi thay thiết kế.
 
-Build/publish và ranh giới bản dùng thử/Release nằm trong [RELEASING](guides/RELEASING.md). Dịch vụ thư viện được đóng gói riêng với desktop.
+Build/publish và ranh giới bản dùng thử/Release nằm trong [RELEASING](guides/05_RELEASING.md). Dịch vụ thư viện được đóng gói riêng với desktop.

@@ -56,7 +56,7 @@ Bạn có thể sửa trực tiếp, lưu thành bản riêng rồi chọn **Xu�
 
 ## Sử dụng ChemSketch
 
-Xem hướng dẫn [vẽ cấu trúc và cơ chế](ChemSketch/docs/guides/DRAWING.md), [lưu và xuất hình](ChemSketch/docs/guides/WORKFLOWS.md) hoặc [tra cứu chất](ChemSketch/docs/guides/PUBCHEM.md)
+Xem hướng dẫn [vẽ cấu trúc và cơ chế](ChemSketch/docs/guides/01_DRAWING.md), [lưu và xuất hình](ChemSketch/docs/guides/02_WORKFLOWS.md) hoặc [tra cứu chất](ChemSketch/docs/guides/03_PUBCHEM.md)
 
 Vẽ, lưu và xuất hình hoạt động offline, tra cứu PubChem cần kết nối Internet
 
@@ -67,7 +67,7 @@ Thư viện giúp lưu bản vẽ theo tên, chủ đề và mô tả để tìm
 
 Tải thêm gói **ChemSketch-LessonLibrary** đúng nền tảng trong Release, chạy dịch vụ rồi mở **Tệp → Thư viện bài giảng** trong ứng dụng
 
-Xem [hướng dẫn thư viện](ChemSketch/docs/guides/LESSON_LIBRARY.md) để bắt đầu
+Xem [hướng dẫn thư viện](ChemSketch/docs/guides/04_LESSON_LIBRARY.md) để bắt đầu
 
 </details>
 

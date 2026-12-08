@@ -1,4 +1,4 @@
-# Vẽ cấu trúc và cơ chế
+# 01 Vẽ cấu trúc và cơ chế
 
 Các thao tác dùng Chỉnh sửa làm trạng thái mặc định. Giữ Shift khi đặt để tiếp tục công cụ; Esc hủy preview. Xem [README](../../../README.md) để chạy app và tra phím tắt.
 
@@ -71,7 +71,7 @@ Copy Molecule đem theo mũi tên nếu mọi điểm bám nằm trong phần ch
 | Hình chiếu | `MainWindow.Templates` → `ProjectionFactory` → `Commands/Projections` |
 | Cơ chế | `MoleculeCanvas.Mechanisms` → `MechanismGeometry/QuadraticCurve` → diagram command → `MechanismArrowRenderer` |
 
-Catalog/hình học ở Domain; UI và renderer ở desktop. `ChemicalDocument.Mechanisms` kiểm tra/đồng bộ điểm bám trong `DocumentSession`; xem [ARCHITECTURE](../ARCHITECTURE.md).
+Catalog/hình học ở Domain; UI và renderer ở desktop. `ChemicalDocument.Mechanisms` kiểm tra/đồng bộ điểm bám trong `DocumentSession`; xem [ARCHITECTURE](../02_ARCHITECTURE.md).
 
 ## Nguồn quy ước
 

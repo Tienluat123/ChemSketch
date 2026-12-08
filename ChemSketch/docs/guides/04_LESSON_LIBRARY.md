@@ -1,4 +1,4 @@
-# Thư viện bài giảng
+# 04 Thư viện bài giảng
 
 ## Chạy và sử dụng
 
@@ -41,4 +41,4 @@ Dữ liệu ở `LocalApplicationData/ChemSketch/Lessons` theo hệ điều hàn
 
 Adapter hiện dùng file JSON, cổng ghi đồng bộ trong một tiến trình và thay tệp nguyên tử. Tìm kiếm phù hợp thư viện nhỏ; chưa có index/database, tài khoản hay phân quyền. Mặc định chỉ nghe localhost. Chưa đưa API này ra Internet; đó là bước triển khai riêng cần bổ sung xác thực và lưu trữ phù hợp.
 
-Đường đi code nằm trong [LEARNING_GUIDE](../LEARNING_GUIDE.md); ranh giới tầng ở [ARCHITECTURE](../ARCHITECTURE.md).
+Đường đi code nằm trong [LEARNING_GUIDE](../00_LEARNING_GUIDE.md); ranh giới tầng ở [ARCHITECTURE](../02_ARCHITECTURE.md).

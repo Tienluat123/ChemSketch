@@ -1,8 +1,10 @@
-# Quy tắc phát triển
+# 03 Quy tắc phát triển
+
+Áp dụng [quy trình làm việc với AI](05_AI_WORKFLOW.md) khi triển khai một yêu cầu. Tài liệu này giữ các quy tắc về code và dữ liệu.
 
 ## Tổ chức code
 
-- Tầng và thư mục theo [ARCHITECTURE](ARCHITECTURE.md); Domain không phụ thuộc Avalonia, HTTP hoặc file.
+- Tầng và thư mục theo [ARCHITECTURE](02_ARCHITECTURE.md); Domain không phụ thuộc Avalonia, HTTP hoặc file.
 - Mỗi class chính có file cùng tên; namespace theo thư mục. View dùng `.axaml`/`.axaml.cs`, ViewModel có hậu tố `ViewModel`, interface bắt đầu bằng `I`.
 - Command chia theo chức năng trong `Application/Commands`. Partial nhóm một class theo chức năng; tách class khi có trách nhiệm độc lập, không tạo abstraction rỗng.
 - `MoleculeCanvas` tự vẽ bằng C#, không cần XAML riêng. Canvas giữ input/preview, ViewModel điều phối, command sửa dữ liệu, renderer chỉ vẽ.
@@ -24,7 +26,7 @@
 
 ## Giao diện và kiểm tra
 
-- Dùng token/style trong `Themes` theo [UI_GUIDELINES](UI_GUIDELINES.md). Tiếng Việt cho thao tác, giữ thuật ngữ hóa học.
+- Dùng token/style trong `Themes` theo [UI_GUIDELINES](04_UI_GUIDELINES.md). Tiếng Việt cho thao tác, giữ thuật ngữ hóa học.
 - Form nằm cạnh canvas, có cuộn và Áp dụng cố định; tùy chọn tự xuống dòng. Bố cục không được sửa tọa độ tài liệu.
 - Tham khảo nguồn hóa học có thẩm quyền khi thêm quy ước chuyên ngành; ghi rõ giới hạn của tính năng.
 - Sau đổi chức năng, build và kiểm tra hành vi phù hợp. Thay UI cần xem cửa sổ thật ở các kích thước quy định.
@@ -33,8 +35,8 @@
 ## Quy chuẩn tài liệu
 
 - `README.md` ở gốc: giới thiệu sản phẩm, tải app, sử dụng và bản vẽ mẫu. Kiến trúc, học code và quy trình build/phát hành giữ trong `docs/`, không đưa vào luồng giới thiệu cho người dùng.
-- `docs/` giữ 5 tài liệu nền: kiến trúc, chức năng, quy tắc code, giao diện và lộ trình đọc.
-- `docs/guides/` giữ hướng dẫn tính năng; dùng tên file `UPPER_SNAKE_CASE.md`, thư mục chữ thường, tiêu đề tiếng Việt.
+- `docs/` giữ 6 tài liệu nền theo thứ tự `00_LEARNING_GUIDE`, `01_CAPABILITIES`, `02_ARCHITECTURE`, `03_CODE_RULES`, `04_UI_GUIDELINES`, `05_AI_WORKFLOW`. `AGENTS.md` ở gốc trỏ tới quy trình để agent dùng lại; không chép lại nội dung thành nhiều bản.
+- `docs/guides/` giữ hướng dẫn tính năng, đánh số riêng từ `01` đến `05` theo thứ tự vẽ, lưu/xuất, PubChem, thư viện bài giảng và phát hành. File dùng dạng `NN_UPPER_SNAKE_CASE.md`, thư mục chữ thường, tiêu đề tiếng Việt.
 - Một nội dung có một nơi chính; dùng liên kết thay vì chép lại. Tách rõ đã có, giới hạn và định hướng.
 - Cập nhật tài liệu liên quan khi hành vi đổi. Không nối thêm nhật ký bàn giao, số lượng kiểm tra hoặc bài học dài sau mỗi lần sửa; việc học diễn ra qua chat.
 - Nguồn và cách dựng mẫu nằm cạnh mẫu trong `examples/`. Đổi tên/di chuyển tài liệu phải sửa và kiểm tra liên kết.
