@@ -261,8 +261,8 @@ public sealed partial class MoleculeCanvas : Control
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
-        UpdatePointerPosition(e.GetPosition(this), e.KeyModifiers);
         navigation.Wheel(e);
+        UpdatePointerPosition(e.GetPosition(this), e.KeyModifiers);
     }
 
     private void HandleTouchPadMagnify(object? sender, PointerDeltaEventArgs args)
