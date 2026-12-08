@@ -1,4 +1,4 @@
-# Build và phát hành
+# 05 Build và phát hành
 
 ## Chạy từ source
 
@@ -11,9 +11,11 @@ dotnet run --project ChemSketch/ChemSketch.csproj
 
 ## GitHub Actions
 
-Workflow [build-release.yml](../../../.github/workflows/build-release.yml) build Release trên Windows x64, macOS ARM64/Intel và Linux x64. Push thay đổi code/cấu hình có artifact desktop tự chạy, giữ 3 ngày; PR từ fork chỉ có quyền đọc. Push lên nhánh có PR không chạy trùng hai lượt. `workflow_dispatch` cho build thủ công, gồm dịch vụ thư viện.
+Mỗi tính năng, bản sửa lỗi hoặc cập nhật tài liệu dùng nhánh riêng, push nhánh đó và tạo PR vào `main`. Không push trực tiếp lên `main`; quy tắc áp dụng cả chủ repo. Chỉ merge khi `CI ready` và `SonarCloud Code Analysis` đạt. Không bắt buộc approval từ người khác cho dự án một người; check lỗi phải được xem xét và xử lý trước khi merge.
 
-Push nhánh và PR chỉ sửa Markdown (`**/*.md`), `ChemSketch/docs/**` hoặc `docs/**` được bỏ qua, gồm ảnh trong thư mục tài liệu. Có bất kỳ file ngoài các nhóm này thay đổi thì vẫn build. Không bỏ qua ảnh của app hoặc mẫu trong `examples/`. Bộ lọc đường dẫn không áp dụng cho push tag; tag phiên bản và build thủ công luôn chạy.
+Workflow [build-release.yml](../../../.github/workflows/build-release.yml) chạy trên PR vào `main`, push vào `main` sau merge, tag phiên bản và build thủ công. Push nhánh tính năng chưa có PR không kích hoạt workflow. PR từ fork chỉ có quyền đọc. Code/cấu hình thay đổi thì build Release trên Windows x64, macOS ARM64/Intel và Linux x64, tạo artifact desktop giữ 3 ngày. `workflow_dispatch` còn build dịch vụ thư viện.
+
+PR hoặc merge chỉ sửa Markdown (`**/*.md`), `ChemSketch/docs/**` hoặc `docs/**` chạy bước phát hiện thay đổi và `CI ready`, bỏ qua build app. Check này luôn có kết quả để bảo vệ nhánh không treo ở Pending. Có file ngoài các nhóm này thay đổi thì phải build; không bỏ qua ảnh của app hoặc mẫu trong `examples/`. Tag phiên bản và build thủ công luôn build đầy đủ. SonarCloud là check chất lượng độc lập, không nằm trong `CI ready`.
 
 Tag `vMAJOR.MINOR.PATCH` hoặc `vMAJOR.MINOR.PATCH-beta.1` tạo Release. Commit được gắn tag phải có trong `main`. Workflow chỉ công bố sau khi cả bốn nền tảng thành công, đủ tám gói desktop/dịch vụ và kiểm tra SHA-256. Release được tạo dạng draft, tải đủ asset rồi mới công bố; rerun chỉ thay asset trong draft. Phiên bản đã công bố phải dùng tag mới, không ghi đè. Prerelease không thay latest ổn định.
 

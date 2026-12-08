@@ -2,17 +2,10 @@ name: Build and release
 
 on:
   push:
-    branches: ['**']
+    branches: ['main']
     tags: ['v*']
-    paths-ignore:
-      - '**/*.md'
-      - 'ChemSketch/docs/**'
-      - 'docs/**'
   pull_request:
-    paths-ignore:
-      - '**/*.md'
-      - 'ChemSketch/docs/**'
-      - 'docs/**'
+    branches: ['main']
   workflow_dispatch:
 
 permissions:
@@ -28,21 +21,50 @@ env:
 
 jobs:
   version:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-22.04
     outputs:
       version: ${{ steps.version.outputs.version }}
+      build_required: ${{ steps.changes.outputs.build_required }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           fetch-depth: 0
+      - id: changes
+        name: Detect application changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+
+          base = os.environ.get('BASE_SHA', '')
+          required = True
+          if (os.environ['EVENT_NAME'] != 'workflow_dispatch'
+                  and not os.environ['REF_NAME'].startswith('refs/tags/')
+                  and base and base.strip('0')):
+              # Include deleted source paths when a file is renamed into docs.
+              result = subprocess.run(
+                  ['git', 'diff', '--name-only', '--no-renames', '-z', base, 'HEAD'],
+                  check=True, capture_output=True)
+              paths = [os.fsdecode(path) for path in result.stdout.split(b'\0') if path]
+              required = any(not (path.endswith('.md')
+                  or path.startswith(('ChemSketch/docs/', 'docs/'))) for path in paths)
+          value = str(required).lower()
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
+              stream.write(f'build_required={value}\n')
+          print('Application build required:', value)
+          PY
       - id: version
         name: Resolve and validate version
         run: python3 tools/package_release.py version
 
   build:
     needs: version
+    if: needs.version.outputs.build_required == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -98,9 +120,34 @@ jobs:
           compression-level: 0
           retention-days: 3
 
+  ci:
+    name: CI ready
+    if: always()
+    needs: [version, build]
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Require successful checks
+        env:
+          VERSION_RESULT: ${{ needs.version.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          BUILD_REQUIRED: ${{ needs.version.outputs.build_required }}
+        run: |
+          python3 - <<'PY'
+          import os
+
+          if os.environ['VERSION_RESULT'] != 'success':
+              raise SystemExit('Version and change detection did not succeed')
+          required = os.environ['BUILD_REQUIRED']
+          expected = 'success' if required == 'true' else 'skipped'
+          if required not in ('true', 'false') or os.environ['BUILD_RESULT'] != expected:
+              raise SystemExit('Required platform builds did not succeed')
+          print('CI ready: platform builds passed' if required == 'true'
+                else 'CI ready: documentation-only changes, application build skipped')
+          PY
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [version, build]
+    needs: [version, build, ci]
     runs-on: ubuntu-22.04
     permissions:
       contents: write

@@ -1,4 +1,4 @@
-# Lưu, xuất và sắp xếp
+# 02 Lưu, xuất và sắp xếp
 
 ## Lưu và khôi phục
 
@@ -49,4 +49,4 @@ Bản xuất tự cắt theo nhãn/ngoặc/đường cong với font của kiể
 | Vùng đo | `Rendering/Documents/DocumentDrawingBounds` |
 | Sắp xếp | `MainWindow.Layout` → `LayoutPlanner` → `ArrangeDrawingCommand` |
 
-Xem [kiến trúc](../ARCHITECTURE.md) và [quy chuẩn UI](../UI_GUIDELINES.md) khi thay đổi luồng.
+Xem [kiến trúc](../02_ARCHITECTURE.md) và [quy chuẩn UI](../04_UI_GUIDELINES.md) khi thay đổi luồng.

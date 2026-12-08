@@ -1,4 +1,4 @@
-# Quy chuẩn giao diện
+# 04 Quy chuẩn giao diện
 
 Áp dụng cho editor, dialog và tooltip. Kích thước tính bằng DIP; dùng tài nguyên chung, không đặt màu/kích thước riêng trong từng View.
 
@@ -60,7 +60,7 @@ Lưới khoảng cách 4: ưu tiên 4/8/12/16/20/24. Label cách field 4, các f
 
 Build rồi xem cửa sổ thật ở **800×500, 1100×720, 1440×720**, gồm không chọn/chọn Atom/Bond/mũi tên và công cụ nhiều tùy chọn. Kiểm tra không chồng control, form cuộn được, Apply hiện, đủ phần chữ trong NumericUpDown, trạng thái/tooltip/phím tắt và lịch sử không đổi do layout.
 
-Dialog Xuất thử ở 640×440/800×560/1000×680; Tra cứu ở 640×440/760×520/900×620. Nếu môi trường không chạy được native, ghi rõ phần chưa xác nhận; tuân thủ [quy tắc test](CODE_RULES.md).
+Dialog Xuất thử ở 640×440/800×560/1000×680; Tra cứu ở 640×440/760×520/900×620. Nếu môi trường không chạy được native, ghi rõ phần chưa xác nhận; tuân thủ [quy tắc test](03_CODE_RULES.md).
 
 Dialog Kiểu bản vẽ thử ở 600×480/720×600/900×680: form cuộn được, Hủy/Áp dụng luôn hiện, chữ/nét đổi trong preview; Hủy không áp dụng. Kiểm tra preset và tùy chỉnh, lưới chỉ trên canvas, font đo và font xuất đồng nhất.
 

@@ -1,6 +1,12 @@
-# Chức năng và phạm vi
+# 01 Chức năng và phạm vi
 
 ChemSketch hỗ trợ dựng tài liệu hóa học 2D để học tập và giảng dạy. Cách chạy và demo nằm trong [README](../../README.md).
+
+## Bài toán
+
+Người soạn bài giảng hoặc đề thi cần dựng cấu trúc phân tử, sơ đồ phản ứng và cơ chế chuyển electron, chỉnh lại khi nội dung thay đổi rồi đưa hình vào tài liệu. Bản vẽ cần vừa chỉnh sửa tiếp được, vừa xuất rõ nét để sử dụng bên ngoài app.
+
+ChemSketch tập trung vào luồng vẽ → chỉnh sửa → lưu → xem trước → xuất PNG/SVG. Vòng, nhóm chức và tra cứu PubChem hỗ trợ dựng cấu trúc; kiểu đen trắng, màu nguyên tố và trình chiếu phục vụ các cách trình bày khác nhau. Mục tiêu là hỗ trợ soạn hình, chưa có số liệu chứng minh mức tiết kiệm thời gian với người dùng thực tế.
 
 ## Đã triển khai
 
@@ -20,7 +26,7 @@ ChemSketch hỗ trợ dựng tài liệu hóa học 2D để học tập và gi�
 | Kiểu bản vẽ | Ba kiểu Bản in đề thi/Màu nguyên tố/Trình chiếu; xem trước, chỉnh font/cỡ chữ/nét/màu/lưới; dùng chung cho canvas và xuất hình |
 | Đóng gói | Workflow build bản tự chạy cho bốn RID Windows/macOS ARM64/macOS Intel/Linux; artifact khi push code/cấu hình, bỏ qua cập nhật chỉ có tài liệu; Release theo tag, checksum, mẫu và dịch vụ thư viện riêng |
 
-Hướng dẫn: [vẽ cấu trúc](guides/DRAWING.md), [lưu/xuất](guides/WORKFLOWS.md), [PubChem](guides/PUBCHEM.md).
+Hướng dẫn: [vẽ cấu trúc](guides/01_DRAWING.md), [lưu/xuất](guides/02_WORKFLOWS.md), [PubChem](guides/03_PUBCHEM.md).
 
 ## Giới hạn hiện tại
 
