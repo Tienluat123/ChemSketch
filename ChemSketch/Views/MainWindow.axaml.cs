@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using ChemSketch.Application.Persistence;
+using ChemSketch.Application.Lessons;
 using ChemSketch.Domain.Chemistry;
 using ChemSketch.Domain.Geometry;
 using ChemSketch.Input;
@@ -23,17 +24,23 @@ public partial class MainWindow : Window
     private bool isUpdatingBondOrderPicker;
     private bool isUpdatingRingSizePicker;
     private bool isUpdatingCarbonLabelCheckBox;
-    private bool isFileOperationInProgress;
     private Flyout ElementPickerFlyout => (Flyout)OtherElementsButton.Flyout!;
 
-    public MainWindow()
+    // XAML loader/designer cần constructor rỗng; App truyền dịch vụ vào constructor bên dưới.
+    public MainWindow() : this(new DesktopServices()) { }
+
+    private MainWindow(DesktopServices services) : this(services.CreateEditor(), services.CreateLibrary(), services.Serializer)
+    {
+        Closed += (_, _) => services.Dispose();
+    }
+
+    public MainWindow(MainWindowViewModel viewModel, ILessonLibrary library, IDocumentSerializer serializer)
     {
         InitializeComponent();
-        var serializer = new JsonDocumentSerializer();
-        var fileStore = new LocalDocumentFileStore();
-        viewModel = new MainWindowViewModel(
-            new SaveDocumentService(serializer, fileStore),
-            new OpenDocumentService(serializer, fileStore));
+        this.viewModel = viewModel;
+        lessonLibrary = library;
+        documentSerializer = serializer;
+        InitializePresentation();
         BondOrderPicker.SelectionChanged += HandleBondOrderSelectionChanged;
         RingSizePicker.SelectionChanged += HandleRingSizeSelectionChanged;
         ShowCarbonLabelCheckBox.IsCheckedChanged += HandleCarbonLabelVisibilityChanged;
@@ -54,7 +61,7 @@ public partial class MainWindow : Window
         InitializeChemistryHelp();
         InitializeInterface();
         InitializeRecovery();
-        UpdateView();
+        RefreshEditorVisuals();
     }
 
     private void HandleZoomChanged(object? sender, EventArgs args)
@@ -84,7 +91,7 @@ public partial class MainWindow : Window
 
             viewModel.SelectElement(element.Value);
             ElementPickerFlyout.Hide();
-            UpdateView();
+
             Canvas.Focus();
         }
     }
@@ -92,25 +99,21 @@ public partial class MainWindow : Window
     private void SelectSelectionToolClick(object? sender, RoutedEventArgs args)
     {
         viewModel.SelectSelectionTool();
-        UpdateView();
     }
 
     private void SelectAtomToolClick(object? sender, RoutedEventArgs args)
     {
         viewModel.SelectAtomTool();
-        UpdateView();
     }
 
     private void SelectBondToolClick(object? sender, RoutedEventArgs args)
     {
         viewModel.SelectBondTool();
-        UpdateView();
     }
 
     private void SelectRingToolClick(object? sender, RoutedEventArgs args)
     {
         viewModel.SelectRingTool();
-        UpdateView();
     }
 
     private void HandleRingSizeSelectionChanged(object? sender, SelectionChangedEventArgs args)
@@ -124,7 +127,6 @@ public partial class MainWindow : Window
             && int.TryParse(size, out var ringSize))
         {
             viewModel.SelectRingSize(ringSize);
-            UpdateView();
         }
     }
 
@@ -144,7 +146,6 @@ public partial class MainWindow : Window
                 "Aromatic" => BondOrder.Aromatic,
                 _ => BondOrder.Single
             });
-            UpdateView();
         }
     }
 
@@ -156,67 +157,56 @@ public partial class MainWindow : Window
         }
 
         viewModel.SetSelectedCarbonLabelVisibility(ShowCarbonLabelCheckBox.IsChecked == true);
-        UpdateView();
     }
 
     private void HandleAtomPlacementRequested(object? sender, Domain.Geometry.Point2D position)
     {
         viewModel.PlaceAtom(position);
-        UpdateView();
     }
 
     private void HandleRingPlacementRequested(object? sender, RingPlacement placement)
     {
         viewModel.PlaceRing(placement);
-        UpdateView();
     }
 
     private void HandleAtomReplacementRequested(object? sender, (Guid AtomId, bool KeepTool) request)
     {
         viewModel.ReplaceAtomElement(request.AtomId, request.KeepTool);
-        UpdateView();
     }
 
     private void HandleAtomSelectionRequested(object? sender, Guid? atomId)
     {
         viewModel.SelectAtom(atomId);
-        UpdateView();
     }
 
     private void HandleBondAtomSelectionRequested(object? sender, (Guid AtomId, bool KeepTool) request)
     {
         viewModel.SelectAtomForBond(request.AtomId, request.KeepTool);
-        UpdateView();
     }
 
     private void HandleBondSelectionRequested(object? sender, Guid? bondId)
     {
         viewModel.SelectBond(bondId);
-        UpdateView();
     }
 
     private void HandleAtomMoveRequested(object? sender, (Guid AtomId, Domain.Geometry.Point2D Position) move)
     {
         viewModel.MoveAtom(move.AtomId, move.Position);
-        UpdateView();
     }
 
     private void DeleteClick(object? sender, RoutedEventArgs args)
     {
         viewModel.DeleteSelection();
-        UpdateView();
     }
 
     private void UndoClick(object? sender, RoutedEventArgs args)
     {
         viewModel.Undo();
-        UpdateView();
     }
 
     private void RedoClick(object? sender, RoutedEventArgs args)
     {
         viewModel.Redo();
-        UpdateView();
     }
 
     private void HandleEditorKeyUp(object? sender, KeyEventArgs args)
@@ -289,7 +279,7 @@ public partial class MainWindow : Window
             Canvas.CancelInteraction();
             viewModel.SelectSelectionTool();
             args.Handled = true;
-            UpdateView();
+
             return;
         }
 
@@ -302,7 +292,7 @@ public partial class MainWindow : Window
             && args.Source is not ComboBoxItem && HandleToolShortcut(args.Key))
         {
             args.Handled = true;
-            UpdateView();
+
             return;
         }
 
@@ -362,7 +352,6 @@ public partial class MainWindow : Window
         }
 
         args.Handled = true;
-        UpdateView();
     }
 
     private bool HandleToolShortcut(Key key)
@@ -428,140 +417,4 @@ public partial class MainWindow : Window
         return false;
     }
 
-    private void UpdateView()
-    {
-        UpdateZoomLabel();
-        Canvas.Document = viewModel.Session.Document;
-        Canvas.Tool = viewModel.SelectedTool;
-        Canvas.RingSize = viewModel.SelectedRingSize;
-        Canvas.SelectedAtomId = viewModel.SelectedAtomId;
-        Canvas.SelectedBondId = viewModel.SelectedBondId;
-        Canvas.PendingBondStartAtomId = viewModel.PendingBondStartAtomId;
-        Canvas.InvalidateVisual();
-        UndoButton.IsEnabled = viewModel.CanUndo;
-        RedoButton.IsEnabled = viewModel.CanRedo;
-        DeleteButton.IsEnabled = viewModel.CanDeleteSelection;
-        SelectToolButton.IsChecked = viewModel.SelectedTool == CanvasTool.Select;
-        AtomToolButton.IsChecked = viewModel.SelectedTool == CanvasTool.Atom;
-        BondToolButton.IsChecked = viewModel.SelectedTool == CanvasTool.Bond;
-        RingToolButton.IsChecked = viewModel.SelectedTool == CanvasTool.Ring;
-        AtomToolButton.Content = viewModel.SelectedElement.Symbol;
-        AutomationProperties.SetName(AtomToolButton, $"Atom: {viewModel.SelectedElement.Symbol}");
-        ToolTip.SetTip(AtomToolButton, $"Thêm hoặc thay bằng {viewModel.SelectedElement.Symbol} (A)");
-        CarbonElementButton.IsChecked = viewModel.ActiveElementSymbol == "C";
-        OxygenElementButton.IsChecked = viewModel.ActiveElementSymbol == "O";
-        NitrogenElementButton.IsChecked = viewModel.ActiveElementSymbol == "N";
-        var isOtherElement = viewModel.ActiveElementSymbol is not ("C" or "N" or "O");
-        OtherElementsButton.Classes.Set("selected", isOtherElement);
-        OtherElementLabel.Text = isOtherElement ? viewModel.ActiveElementSymbol : "Khác";
-        AutomationProperties.SetName(OtherElementsButton, $"Nguyên tố khác. Đang chọn: {viewModel.ActiveElementSymbol}");
-        foreach (var control in OtherElementsPanel.Children)
-        {
-            if (control is ToggleButton button)
-            {
-                button.IsChecked = button.Tag is string symbol && symbol == viewModel.ActiveElementSymbol;
-            }
-        }
-
-        ElementOptionsPanel.IsVisible = viewModel.SelectedTool == CanvasTool.Atom
-            || (viewModel.SelectedTool == CanvasTool.Select && viewModel.SelectedBondId is null
-                && viewModel.SelectedDiagramItemId is null && viewModel.SelectedAtomIds.Count <= 1);
-        if (!ElementOptionsPanel.IsVisible)
-        {
-            ElementPickerFlyout.Hide();
-        }
-
-        BondOptionsPanel.IsVisible = viewModel.SelectedTool == CanvasTool.Bond || viewModel.SelectedBondId is not null;
-        RingOptionsPanel.IsVisible = viewModel.SelectedTool == CanvasTool.Ring;
-        isUpdatingCarbonLabelCheckBox = true;
-        try
-        {
-            ShowCarbonLabelCheckBox.IsEnabled = viewModel.CanChangeCarbonLabel;
-            ShowCarbonLabelCheckBox.IsChecked = viewModel.IsCarbonLabelShown;
-            ShowCarbonLabelCheckBox.IsVisible = viewModel.CanChangeCarbonLabel || viewModel.IsCarbonLabelShown;
-        }
-        finally
-        {
-            isUpdatingCarbonLabelCheckBox = false;
-        }
-
-        var isFileOperationBusy = isFileOperationInProgress || viewModel.IsSaving || viewModel.IsOpening;
-        SaveButton.IsEnabled = !isFileOperationBusy;
-        SaveButton.Classes.Set("primary", viewModel.Session.IsDirty);
-        SaveButton.Classes.Set("outlined", !viewModel.Session.IsDirty);
-        DocumentTitleLabel.Classes.Set("unsaved", viewModel.Session.IsDirty);
-        OpenButton.IsEnabled = !isFileOperationBusy;
-        var unsavedMarker = viewModel.Session.IsDirty ? " *" : string.Empty;
-        var displayTitle = viewModel.CurrentFilePath is null ? viewModel.Session.Document.Title : System.IO.Path.GetFileName(viewModel.CurrentFilePath);
-        Title = $"{displayTitle}{unsavedMarker} - ChemSketch";
-        DocumentTitleLabel.Text = $"{displayTitle}{unsavedMarker}";
-        ToolTip.SetTip(DocumentTitleLabel, viewModel.CurrentFilePath ?? viewModel.Session.Document.Title);
-
-        var ringInfo = RingTemplateCatalog.Get(viewModel.SelectedRingTemplate);
-        var ringSizeIndex = (ringInfo.AtomCount ?? viewModel.SelectedRingSize) - RingGeometry.MinimumSize;
-        if (RingSizePicker.SelectedIndex != ringSizeIndex)
-        {
-            isUpdatingRingSizePicker = true;
-            try
-            {
-                RingSizePicker.SelectedIndex = ringSizeIndex;
-            }
-            finally
-            {
-                isUpdatingRingSizePicker = false;
-            }
-        }
-
-        var selectedIndex = viewModel.SelectedBondOrder switch
-        {
-            BondOrder.Single => 0,
-            BondOrder.Double => 1,
-            BondOrder.Triple => 2,
-            BondOrder.Aromatic => 3,
-            _ => -1
-        };
-        if (BondOrderPicker.SelectedIndex != selectedIndex)
-        {
-            isUpdatingBondOrderPicker = true;
-            try
-            {
-                BondOrderPicker.SelectedIndex = selectedIndex;
-            }
-            finally
-            {
-                isUpdatingBondOrderPicker = false;
-            }
-        }
-
-        var tool = viewModel.SelectedTool switch
-        {
-            CanvasTool.Select => viewModel.SelectedBondId is not null
-                ? $"Chỉnh sửa | Bond ({viewModel.SelectedBondOrder})"
-                : "Chỉnh sửa",
-            CanvasTool.Bond => $"Bond ({viewModel.SelectedBondOrder})",
-            CanvasTool.Ring => $"{ringInfo.Name} ({ringInfo.AtomCount ?? viewModel.SelectedRingSize} Atom)",
-            CanvasTool.Reaction => "Sơ đồ",
-            _ => viewModel.SelectedElement.Symbol
-        };
-        StatusLabel.Text = $"{tool} | {viewModel.AtomCount} Atom | {viewModel.BondCount} Bond";
-        ToolHintLabel.Text = viewModel.SelectedTool switch
-        {
-            CanvasTool.Select => "Kéo cạnh hoặc bên trong vòng để di chuyển Molecule. Kéo Atom để chỉnh riêng.",
-            CanvasTool.Atom => $"Nhấp để thêm {viewModel.SelectedElement.Symbol} hoặc thay Atom. Giữ Shift để thay tiếp.",
-            CanvasTool.Bond => "Nhấp hai Atom, hoặc kéo ra vùng trống để nối thêm. Giữ Shift để vẽ tiếp.",
-            CanvasTool.Ring => "Nhấp để đặt hoặc ghép Ring. ←/→ để xoay. Giữ Shift để đặt tiếp.",
-            CanvasTool.Reaction => "Kéo để vẽ mũi tên, hoặc nhấp để thêm chữ / +. Giữ Shift để đặt tiếp.",
-            _ => string.Empty
-        };
-        UpdateEditingView();
-        UpdateNotationView();
-        UpdateTemplatesView();
-        UpdateInterfaceView();
-        UpdateOriginView();
-        ToolTip.SetTip(ToolHintLabel, ToolHintLabel.Text);
-        if (viewModel.StatusMessage is not null)
-        {
-            StatusLabel.Text += $" | {viewModel.StatusMessage}";
-        }
-    }
 }

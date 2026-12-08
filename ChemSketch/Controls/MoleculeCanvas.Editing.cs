@@ -14,7 +14,7 @@ namespace ChemSketch.Controls;
 
 public sealed partial class MoleculeCanvas
 {
-    private readonly DiagramRenderer diagramRenderer = new();
+    private DiagramRenderer diagramRenderer = new();
     private IPointer? editingPointer;
     private Point editingScreenStart;
     private Point2D editingStart;

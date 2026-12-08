@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using ChemSketch.Domain.Documents;
 using ChemSketch.Export;
+using ChemSketch.Rendering.Styles;
 
 namespace ChemSketch.Views;
 
@@ -14,13 +15,15 @@ public partial class ExportPreviewDialog : Window
     private readonly Action<RenderTargetBitmap> retainClipboardBitmap;
     private bool validPreview;
     private bool busy;
+    private readonly DrawingStyle appearance;
 
     // The runtime XAML loader/designer starts empty, so image actions remain disabled.
     public ExportPreviewDialog() : this(new ChemicalDocument(Guid.NewGuid(), "Bản vẽ"), null, bitmap => bitmap.Dispose()) { }
 
     public ExportPreviewDialog(ChemicalDocument fullDocument, ChemicalDocument? selectedDocument,
-        Action<RenderTargetBitmap> retainClipboardBitmap, ImageExportOptions? options = null)
+        Action<RenderTargetBitmap> retainClipboardBitmap, ImageExportOptions? options = null, DrawingStyle? appearance = null)
     {
+        this.appearance = appearance ?? DrawingStyle.Default;
         this.fullDocument = fullDocument.DeepClone();
         this.selectedDocument = selectedDocument?.DeepClone();
         this.retainClipboardBitmap = retainClipboardBitmap;
@@ -71,7 +74,7 @@ public partial class ExportPreviewDialog : Window
         ToolTip.SetTip(CopyImageButton, png ? "Sao chép ảnh PNG giống nội dung đang xem." : "Chọn PNG để sao chép hình vào ứng dụng khác.");
         try
         {
-            var visual = DocumentImageExporter.CreateVisual(CurrentDocument, options.Transparent);
+            var visual = DocumentImageExporter.CreateVisual(CurrentDocument, options.Transparent, appearance);
             var width = Math.Ceiling(visual.Width * options.PngScale);
             var height = Math.Ceiling(visual.Height * options.PngScale);
             ExportPreview.Content = visual;
@@ -84,7 +87,7 @@ public partial class ExportPreviewDialog : Window
             if (png && width * height > 64_000_000)
                 throw new InvalidOperationException("Ảnh quá lớn. Hãy giảm hệ số hoặc xuất phần đã chọn.");
             validPreview = true;
-            SetStatus("Hình được tự cắt theo nội dung.");
+            SetStatus("Kiểu: " + appearance.Name + ". Hình được tự cắt theo nội dung.");
         }
         catch (Exception error)
         {

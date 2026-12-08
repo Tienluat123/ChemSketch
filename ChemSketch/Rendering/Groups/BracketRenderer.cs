@@ -6,15 +6,23 @@ using Avalonia.Media.TextFormatting;
 using ChemSketch.Domain.Chemistry;
 using ChemSketch.Domain.Geometry;
 using ChemSketch.Rendering.Atoms;
+using ChemSketch.Rendering.Styles;
 
 namespace ChemSketch.Rendering.Groups;
 
 public sealed class BracketRenderer
 {
     private readonly IBrush paper;
-    public BracketRenderer(IBrush? paper = null) => this.paper = paper ?? Brushes.White;
-    private readonly AtomLabelRenderer labels = new();
-    private readonly Pen pen = new(new SolidColorBrush(Color.Parse("#344653")), 2);
+    private readonly DrawingStyle style;
+    private readonly AtomLabelRenderer labels;
+    private readonly Pen pen;
+    public BracketRenderer(IBrush? paper = null, DrawingStyle? style = null)
+    {
+        this.paper = paper ?? Brushes.White;
+        this.style = style ?? DrawingStyle.Default;
+        labels = new(paper, this.style);
+        pen = new(this.style.Ink, this.style.ArrowThickness);
+    }
     public void Render(DrawingContext context, Molecule molecule, ChemicalBracket bracket, Func<Atom, Point2D> getPosition)
     {
         Rect? bounds = null;
@@ -62,7 +70,7 @@ public sealed class BracketRenderer
     }
     private void DrawText(DrawingContext context, string value, Point position)
     {
-        var text = new TextLayout(value, Typeface.Default, 13, Brushes.Black);
+        var text = new TextLayout(value, style.AtomTypeface, style.ConditionFontSize, style.Ink);
         context.FillRectangle(paper, new Rect(position, new Size(text.Width, text.Height)));
         text.Draw(context, position);
     }

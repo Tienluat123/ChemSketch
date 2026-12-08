@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ChemSketch.Views.Inspectors.DiagramInspectorView">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="20" Margin="16">
+                <StackPanel x:Name="MechanismFields" Spacing="12" IsVisible="False">
+                    <TextBlock x:Name="MechanismDescriptionLabel" Classes="caption" TextWrapping="Wrap" />
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Độ cong" />
+                        <NumericUpDown x:Name="MechanismBendInput" Classes="field" Minimum="-2" Maximum="2" Increment="0.05" FormatString="0.##" Value="0.35" />
+                    </StackPanel>
+                    <Button Classes="command outlined" Content="Đảo phía cong" Click="FlipMechanismClick" HorizontalAlignment="Left" />
+                    <TextBlock x:Name="MechanismAttachmentLabel" Classes="caption" TextWrapping="Wrap" />
+                    <Button x:Name="DetachMechanismButton" Classes="command outlined" Content="Bỏ điểm bám" Click="DetachMechanismClick" HorizontalAlignment="Left" />
+                    <TextBlock Classes="caption" Text="Kéo nút hình thoi để uốn; kéo hai nút tròn để đổi điểm bám. Kéo thân để di chuyển tự do." TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel x:Name="DiagramTextFields" Spacing="4">
+                    <TextBlock Classes="fieldLabel" Text="Văn bản" />
+                    <TextBox x:Name="DiagramTextInput" AcceptsReturn="True" TextWrapping="Wrap" Classes="field multiline" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel x:Name="DiagramArrowFields" Spacing="16">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Phía trên — Reagents" />
+                        <TextBox x:Name="DiagramAboveInput" PlaceholderText="Reagents / catalyst" AcceptsReturn="True" TextWrapping="Wrap" Classes="field multiline" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Phía dưới — điều kiện" />
+                        <TextBox x:Name="DiagramBelowInput" PlaceholderText="Dung môi / nhiệt độ" AcceptsReturn="True" TextWrapping="Wrap" Classes="field multiline" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="1" Classes="inspectorFooter">
+            <Button x:Name="ApplyButton" Classes="command primary" MinWidth="96" Content="Áp dụng" Click="ApplyDiagramClick" HorizontalAlignment="Right" />
+        </Border>
+    </Grid>
+</UserControl>

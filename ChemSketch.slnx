@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ChemSketch.Api/ChemSketch.Api.csproj" />
     <Project Path="src/ChemSketch.Application/ChemSketch.Application.csproj" />
     <Project Path="src/ChemSketch.Domain/ChemSketch.Domain.csproj" />
     <Project Path="src/ChemSketch.Infrastructure/ChemSketch.Infrastructure.csproj" />

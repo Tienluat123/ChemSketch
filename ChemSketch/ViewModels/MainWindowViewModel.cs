@@ -16,7 +16,7 @@ using ChemSketch.Input;
 
 namespace ChemSketch.ViewModels;
 
-public sealed partial class MainWindowViewModel
+public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly SaveDocumentService documentSaver;
     private readonly OpenDocumentService documentOpener;
@@ -27,41 +27,82 @@ public sealed partial class MainWindowViewModel
         ArgumentNullException.ThrowIfNull(documentOpener);
         this.documentSaver = documentSaver;
         this.documentOpener = documentOpener;
-        Session = new DocumentSession(
+        session = new DocumentSession(
             new ChemicalDocument(Guid.NewGuid(), "Bản vẽ chưa đặt tên"));
+        session.Changed += SessionChanged;
     }
 
+    private DocumentSession session;
     public DocumentSession Session
     {
-        get; private set;
+        get => session;
+        private set
+        {
+            session.Changed -= SessionChanged;
+            session = value;
+            session.Changed += SessionChanged;
+            RaisePropertyChanged();
+        }
     }
-    public Element SelectedElement { get; private set; } = Element.Carbon;
-    public BondOrder SelectedBondOrder { get; private set; } = BondOrder.Single;
-    public int SelectedRingSize { get; private set; } = RingGeometry.DefaultSize;
-    public CanvasTool SelectedTool { get; private set; } = CanvasTool.Select;
+    private Element selectedElement = Element.Carbon;
+    public Element SelectedElement
+    {
+        get => selectedElement;
+        private set => SetProperty(ref selectedElement, value);
+    }
+    private BondOrder selectedBondOrder = BondOrder.Single;
+    public BondOrder SelectedBondOrder
+    {
+        get => selectedBondOrder;
+        private set => SetProperty(ref selectedBondOrder, value);
+    }
+    private int selectedRingSize = RingGeometry.DefaultSize;
+    public int SelectedRingSize
+    {
+        get => selectedRingSize;
+        private set => SetProperty(ref selectedRingSize, value);
+    }
+    private CanvasTool selectedTool = CanvasTool.Select;
+    public CanvasTool SelectedTool
+    {
+        get => selectedTool;
+        private set => SetProperty(ref selectedTool, value);
+    }
+    private Guid? selectedAtomId;
     public Guid? SelectedAtomId
     {
-        get; private set;
+        get => selectedAtomId;
+        private set => SetProperty(ref selectedAtomId, value);
     }
+    private Guid? selectedBondId;
     public Guid? SelectedBondId
     {
-        get; private set;
+        get => selectedBondId;
+        private set => SetProperty(ref selectedBondId, value);
     }
+    private Guid? pendingBondStartAtomId;
     public Guid? PendingBondStartAtomId
     {
-        get; private set;
+        get => pendingBondStartAtomId;
+        private set => SetProperty(ref pendingBondStartAtomId, value);
     }
+    private string? statusMessage;
     public string? StatusMessage
     {
-        get; private set;
+        get => statusMessage;
+        private set => SetProperty(ref statusMessage, value);
     }
+    private bool isSaving;
     public bool IsSaving
     {
-        get; private set;
+        get => isSaving;
+        private set => SetProperty(ref isSaving, value);
     }
+    private bool isOpening;
     public bool IsOpening
     {
-        get; private set;
+        get => isOpening;
+        private set => SetProperty(ref isOpening, value);
     }
     public bool CanUndo => Session.CanUndo;
     public bool CanRedo => Session.CanRedo;
@@ -76,6 +117,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectElement(Element element)
     {
+        using var stateChange = DeferStateNotifications();
         SelectedElement = element;
         if (SelectedTool == CanvasTool.Select && SelectedAtomIds.Count <= 1 && SelectedAtomId is Guid atomId)
         {
@@ -88,6 +130,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectAtomTool()
     {
+        using var stateChange = DeferStateNotifications();
         ClearExtendedSelection();
         SelectedTool = CanvasTool.Atom;
         SelectedAtomId = null;
@@ -98,6 +141,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectBondTool()
     {
+        using var stateChange = DeferStateNotifications();
         ClearExtendedSelection();
         SelectedTool = CanvasTool.Bond;
         SelectedAtomId = null;
@@ -108,6 +152,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectRingTool()
     {
+        using var stateChange = DeferStateNotifications();
         ClearExtendedSelection();
         SelectedTool = CanvasTool.Ring;
         SelectedAtomId = null;
@@ -118,6 +163,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectRingSize(int ringSize)
     {
+        using var stateChange = DeferStateNotifications();
         RingGeometry.ValidateSize(ringSize);
         SelectedRingSize = RingTemplateCatalog.Get(SelectedRingTemplate).Size ?? ringSize;
         SelectRingTool();
@@ -125,6 +171,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectBondOrder(BondOrder order)
     {
+        using var stateChange = DeferStateNotifications();
         if (order is not (BondOrder.Single or BondOrder.Double or BondOrder.Triple or BondOrder.Aromatic))
         {
             throw new ArgumentOutOfRangeException(nameof(order), "Chọn Single, Double, Triple hoặc Aromatic.");
@@ -167,6 +214,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectSelectionTool()
     {
+        using var stateChange = DeferStateNotifications();
         ClearExtendedSelection();
         SelectedTool = CanvasTool.Select;
         SelectedAtomId = null;
@@ -177,6 +225,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectAtom(Guid? atomId)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedTool != CanvasTool.Select)
         {
             return;
@@ -194,6 +243,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectBond(Guid? bondId)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedTool != CanvasTool.Select)
         {
             return;
@@ -215,6 +265,7 @@ public sealed partial class MainWindowViewModel
 
     public void SetSelectedCarbonLabelVisibility(bool showLabel)
     {
+        using var stateChange = DeferStateNotifications();
         var atom = FindSelectedCarbon();
         if (atom is null || atom.Charge != 0)
         {
@@ -239,6 +290,7 @@ public sealed partial class MainWindowViewModel
 
     public void ReplaceAtomElement(Guid atomId, bool keepTool = false)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedTool == CanvasTool.Atom && ChangeAtomElement(atomId, SelectedElement) && !keepTool)
         {
             var message = StatusMessage;
@@ -271,6 +323,7 @@ public sealed partial class MainWindowViewModel
 
     public void PlaceAtom(Point2D position)
     {
+        using var stateChange = DeferStateNotifications();
         StatusMessage = null;
         var command = new AddAtomCommand(SelectedElement, position);
         Session.Execute(command);
@@ -278,6 +331,7 @@ public sealed partial class MainWindowViewModel
 
     public void PlaceRing(RingPlacement placement)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedTool != CanvasTool.Ring)
         {
             return;
@@ -320,6 +374,7 @@ public sealed partial class MainWindowViewModel
 
     public void MoveAtom(Guid atomId, Point2D position)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedTool != CanvasTool.Select)
         {
             return;
@@ -348,6 +403,7 @@ public sealed partial class MainWindowViewModel
 
     public void DeleteSelection()
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedTool != CanvasTool.Select)
         {
             return;
@@ -395,6 +451,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectAtomForBond(Guid atomId, bool keepTool = false)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedTool != CanvasTool.Bond)
         {
             return;
@@ -435,7 +492,12 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    public string? CurrentFilePath { get; private set; }
+    private string? currentFilePath;
+    public string? CurrentFilePath
+    {
+        get => currentFilePath;
+        private set => SetProperty(ref currentFilePath, value);
+    }
 
     public async Task<bool> SaveAsync(string filePath)
     {
@@ -468,6 +530,7 @@ public sealed partial class MainWindowViewModel
 
     public void ReportSaveFailure(string message)
     {
+        using var stateChange = DeferStateNotifications();
         StatusMessage = $"Không lưu được: {message}";
     }
 
@@ -497,6 +560,7 @@ public sealed partial class MainWindowViewModel
 
     public void OpenDocument(ChemicalDocument document, string? filePath = null, bool recovered = false)
     {
+        using var stateChange = DeferStateNotifications();
         ArgumentNullException.ThrowIfNull(document);
         if (IsSaving || IsOpening)
         {
@@ -513,11 +577,13 @@ public sealed partial class MainWindowViewModel
 
     public void ReportOpenFailure(string message)
     {
+        using var stateChange = DeferStateNotifications();
         StatusMessage = $"Không mở được: {message}";
     }
 
     public void Undo()
     {
+        using var stateChange = DeferStateNotifications();
         ClearExtendedSelection();
         Session.Undo();
         SelectedAtomId = null;
@@ -528,6 +594,7 @@ public sealed partial class MainWindowViewModel
 
     public void Redo()
     {
+        using var stateChange = DeferStateNotifications();
         ClearExtendedSelection();
         Session.Redo();
         SelectedAtomId = null;

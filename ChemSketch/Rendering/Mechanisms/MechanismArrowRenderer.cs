@@ -6,16 +6,17 @@ using ChemSketch.Domain.Chemistry;
 using ChemSketch.Domain.Documents;
 using ChemSketch.Domain.Geometry;
 using ChemSketch.Rendering.Atoms;
+using ChemSketch.Rendering.Styles;
 
 namespace ChemSketch.Rendering.Mechanisms;
 
 /// <summary>Draws electron flow without changing chemical bonds or assigning chemistry.</summary>
 public static class MechanismArrowRenderer
 {
-    public static void Render(DrawingContext context, DiagramItem item, ChemicalDocument? document, Func<Atom, Point2D>? position, Pen pen, IBrush paper, bool selected)
+    public static void Render(DrawingContext context, DiagramItem item, ChemicalDocument? document, Func<Atom, Point2D>? position, Pen pen, IBrush paper, bool selected, DrawingStyle? style = null)
     {
         var resolved = MechanismGeometry.Resolve(document, item, position);
-        var curve = VisibleCurve(resolved, document, position);
+        var curve = VisibleCurve(resolved, document, position, style);
         var geometry = new StreamGeometry();
         using (var path = geometry.Open())
         {
@@ -63,7 +64,7 @@ public static class MechanismArrowRenderer
         return new Rect(bounds.X - 14, bounds.Y - 14, bounds.Width + 28, bounds.Height + 28);
     }
 
-    public static QuadraticCurve VisibleCurve(DiagramItem resolved, ChemicalDocument? document, Func<Atom, Point2D>? position = null)
+    public static QuadraticCurve VisibleCurve(DiagramItem resolved, ChemicalDocument? document, Func<Atom, Point2D>? position = null, DrawingStyle? style = null)
     {
         var raw = MechanismGeometry.Curve(resolved);
         if (document is null)
@@ -77,7 +78,7 @@ public static class MechanismArrowRenderer
                 var atom = molecule.Atoms.FirstOrDefault(atom => atom.Id == anchor.TargetId);
                 if (atom is null || AtomLabelRenderer.IsImplicitCarbon(atom))
                     continue;
-                return new AtomLabelRenderer().Bounds(atom, molecule, position?.Invoke(atom) ?? atom.Position, molecule.CollapsedGroup(atom.Id)?.Alias).Inflate(4);
+                return new AtomLabelRenderer(style: style).Bounds(atom, molecule, position?.Invoke(atom) ?? atom.Position, molecule.CollapsedGroup(atom.Id)?.Alias).Inflate(4);
             }
 
             return null;

@@ -6,16 +6,18 @@ using Avalonia.Media.TextFormatting;
 using ChemSketch.Domain.Chemistry;
 using ChemSketch.Domain.Documents;
 using ChemSketch.Rendering.Atoms;
+using ChemSketch.Rendering.Styles;
 
 namespace ChemSketch.Rendering.Documents;
 
 public static class DocumentDrawingBounds
 {
-    public static Rect? Measure(ChemicalDocument document)
+    public static Rect? Measure(ChemicalDocument document, DrawingStyle? style = null)
     {
+        style ??= DrawingStyle.Default;
         Rect? result = null;
         void Include(Rect area) => result = result?.Union(area) ?? area;
-        var labels = new AtomLabelRenderer();
+        var labels = new AtomLabelRenderer(style: style);
         foreach (var molecule in document.Molecules)
         {
             foreach (var atom in molecule.Atoms.Where(atom => molecule.IsAtomVisible(atom.Id)))
@@ -34,7 +36,7 @@ public static class DocumentDrawingBounds
             {
                 var start = molecule.Atoms.First(atom => atom.Id == bond.StartAtomId).Position;
                 var end = molecule.Atoms.First(atom => atom.Id == bond.EndAtomId).Position;
-                var text = new TextLayout("(" + (bond.StereoLabel.Length > 0 ? bond.StereoLabel : "eq ↑") + ")", Typeface.Default, 12, Brushes.Black);
+                var text = new TextLayout("(" + MoleculeRenderer.BondLabel(molecule, bond) + ")", style.AtomTypeface, style.SmallFontSize, style.Ink);
                 Include(new Rect((start.X + end.X) / 2 - text.Width / 2, (start.Y + end.Y) / 2 - text.Height - 8, text.Width, text.Height).Inflate(3));
             }
             foreach (var bracket in molecule.Brackets)
@@ -47,13 +49,13 @@ public static class DocumentDrawingBounds
                 }
                 if (area is Rect boundsArea)
                 {
-                    var text = new TextLayout(bracket.RepeatLabel + " " + bracket.Charge, Typeface.Default, 13, Brushes.Black);
+                    var text = new TextLayout(bracket.RepeatLabel + " " + bracket.Charge, style.AtomTypeface, style.ConditionFontSize, style.Ink);
                     Include(new Rect(boundsArea.Left - 30, boundsArea.Top - 36, boundsArea.Width + 65 + text.Width, boundsArea.Height + 72));
                 }
             }
         }
         foreach (var item in document.DiagramItems)
-            Include(DiagramRenderer.Bounds(item, document));
+            Include(DiagramRenderer.Bounds(item, document, style));
         return result?.Inflate(12);
     }
 }

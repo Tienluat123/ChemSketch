@@ -6,17 +6,25 @@ namespace ChemSketch.Application.Documents;
 
 public sealed class DocumentSession
 {
-    private readonly Stack<DocumentState> undoHistory = new();
-    private readonly Stack<DocumentState> redoHistory = new();
+    private readonly DocumentHistory undoHistory;
+    private readonly DocumentHistory redoHistory;
     private long currentRevision;
     private long savedRevision;
     private long nextRevision;
 
-    public DocumentSession(ChemicalDocument document)
+    public DocumentSession(ChemicalDocument document, int historyCapacity = 100)
     {
         ArgumentNullException.ThrowIfNull(document);
         Document = document;
+        undoHistory = new DocumentHistory(historyCapacity);
+        redoHistory = new DocumentHistory(historyCapacity);
+        HistoryCapacity = historyCapacity;
     }
+
+    public event EventHandler? Changed;
+    public int HistoryCapacity { get; }
+    public int UndoCount => undoHistory.Count;
+    public int RedoCount => redoHistory.Count;
 
     public ChemicalDocument Document { get; private set; }
     public bool IsDirty => currentRevision != savedRevision;
@@ -27,6 +35,7 @@ public sealed class DocumentSession
     public void MarkRecovered()
     {
         currentRevision = ++nextRevision;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public void Execute(IDocumentCommand command)
@@ -41,12 +50,14 @@ public sealed class DocumentSession
         catch
         {
             RestoreState(before);
+            Changed?.Invoke(this, EventArgs.Empty);
             throw;
         }
 
         undoHistory.Push(before);
         redoHistory.Clear();
         currentRevision = ++nextRevision;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public bool Undo()
@@ -58,6 +69,7 @@ public sealed class DocumentSession
 
         redoHistory.Push(CaptureState());
         RestoreState(previous);
+        Changed?.Invoke(this, EventArgs.Empty);
         return true;
     }
 
@@ -70,6 +82,7 @@ public sealed class DocumentSession
 
         undoHistory.Push(CaptureState());
         RestoreState(next);
+        Changed?.Invoke(this, EventArgs.Empty);
         return true;
     }
 
@@ -89,11 +102,13 @@ public sealed class DocumentSession
     public void MarkSaved()
     {
         savedRevision = currentRevision;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     internal void MarkSaved(DocumentState state)
     {
         savedRevision = state.Revision;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     internal DocumentState CaptureState() => new(Document.DeepClone(), currentRevision);

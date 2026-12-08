@@ -9,4 +9,4 @@ Ví dụ minh họa thủ công: **OH⁻ + CH₃Br → CH₃OH + Br⁻** trong n
 - Điện tích, Lone pairs và H được đặt vào dữ liệu Atom. Sản phẩm được dựng riêng; mũi tên không tự thay đổi graph.
 - Chọn đường cong rồi kéo hình thoi để uốn; kéo nút tròn để đổi đầu mút. Bật **Bám Atom/Bond** để giữ liên kết với cấu trúc. Khi kéo cả chất, các đầu bám đi theo; đầu tự do giữ tọa độ của nó.
 
-Quy ước nét/đầu mũi tên theo [IUPAC, curly arrow](https://goldbook.iupac.org/terms/view/08160) và [electron pushing](https://goldbook.iupac.org/terms/view/08166/plain). Hướng dẫn thao tác và luồng code: [MECHANISMS.md](../../ChemSketch/docs/MECHANISMS.md).
+Quy ước nét/đầu mũi tên theo [IUPAC, curly arrow](https://goldbook.iupac.org/terms/view/08160) và [electron pushing](https://goldbook.iupac.org/terms/view/08166/plain). Hướng dẫn thao tác và luồng code: [Vẽ cơ chế](../../ChemSketch/docs/guides/DRAWING.md#cơ-chế).

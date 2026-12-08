@@ -6,28 +6,31 @@ using Avalonia.Media.Imaging;
 using Avalonia.Skia.Helpers;
 using ChemSketch.Domain.Documents;
 using ChemSketch.Rendering.Documents;
+using ChemSketch.Rendering.Styles;
 using SkiaSharp;
 
 namespace ChemSketch.Export;
 
 public static class DocumentImageExporter
 {
-    public static DocumentExportVisual CreateVisual(ChemicalDocument document, bool transparent)
+    public static DocumentExportVisual CreateVisual(ChemicalDocument document, bool transparent, DrawingStyle? style = null)
     {
+        style ??= DrawingStyle.Default;
+        style.Validate();
         var snapshot = document.DeepClone();
-        var bounds = DocumentDrawingBounds.Measure(snapshot)
+        var bounds = DocumentDrawingBounds.Measure(snapshot, style)
             ?? throw new InvalidOperationException("Bản vẽ chưa có nội dung để xuất.");
         if (bounds.Width > 20000 || bounds.Height > 20000 || !double.IsFinite(bounds.Width + bounds.Height))
             throw new InvalidOperationException("Bản vẽ quá lớn để xuất. Hãy chọn một phần nhỏ hơn.");
-        var visual = new DocumentExportVisual(snapshot, bounds, transparent);
+        var visual = new DocumentExportVisual(snapshot, bounds, transparent, style);
         visual.Measure(bounds.Size);
         visual.Arrange(new Rect(bounds.Size));
         return visual;
     }
 
-    public static RenderTargetBitmap RenderPng(ChemicalDocument document, bool transparent, double scale = 2)
+    public static RenderTargetBitmap RenderPng(ChemicalDocument document, bool transparent, double scale = 2, DrawingStyle? style = null)
     {
-        var visual = CreateVisual(document, transparent);
+        var visual = CreateVisual(document, transparent, style);
         var width = (int)Math.Ceiling(visual.Bounds.Width * scale);
         var height = (int)Math.Ceiling(visual.Bounds.Height * scale);
         if (width <= 0 || height <= 0 || (long)width * height > 64_000_000)
@@ -37,9 +40,9 @@ public static class DocumentImageExporter
         return bitmap;
     }
 
-    public static async Task<byte[]> RenderSvgAsync(ChemicalDocument document, bool transparent)
+    public static async Task<byte[]> RenderSvgAsync(ChemicalDocument document, bool transparent, DrawingStyle? style = null)
     {
-        var visual = CreateVisual(document, transparent);
+        var visual = CreateVisual(document, transparent, style);
         using var stream = new SKDynamicMemoryWStream();
         using (var canvas = SKSvgCanvas.Create(new SKRect(0, 0, (float)visual.Bounds.Width, (float)visual.Bounds.Height), stream))
         {

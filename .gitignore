@@ -8,6 +8,7 @@
 
 # Publish output
 publish/
+**/__pycache__/
 
 # OS files
 .DS_Store

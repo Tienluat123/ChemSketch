@@ -51,6 +51,7 @@
     <Thickness x:Key="Space.Context">12,8</Thickness>
     <Thickness x:Key="Space.Command">12,4</Thickness>
     <Thickness x:Key="Space.Field">8,4</Thickness>
+    <Thickness x:Key="Space.CheckBoxContent">8,0,0,0</Thickness>
     <CornerRadius x:Key="Radius.Control">6</CornerRadius>
     <CornerRadius x:Key="Radius.Popup">8</CornerRadius>
 

@@ -40,10 +40,10 @@ public partial class ExportPreviewDialog
             SetStatus("Đang tạo hình…");
             byte[] contents;
             if (options.Format == ImageExportFormat.Svg)
-                contents = await DocumentImageExporter.RenderSvgAsync(CurrentDocument, options.Transparent);
+                contents = await DocumentImageExporter.RenderSvgAsync(CurrentDocument, options.Transparent, appearance);
             else
             {
-                using var bitmap = DocumentImageExporter.RenderPng(CurrentDocument, options.Transparent, options.PngScale);
+                using var bitmap = DocumentImageExporter.RenderPng(CurrentDocument, options.Transparent, options.PngScale, appearance);
                 using var buffer = new MemoryStream();
                 bitmap.Save(buffer, PngBitmapEncoderOptions.Default);
                 contents = buffer.ToArray();
@@ -74,7 +74,7 @@ public partial class ExportPreviewDialog
             if (Clipboard is null)
                 throw new InvalidOperationException("Clipboard chưa khả dụng.");
             var options = Options;
-            var bitmap = DocumentImageExporter.RenderPng(CurrentDocument, options.Transparent, options.PngScale);
+            var bitmap = DocumentImageExporter.RenderPng(CurrentDocument, options.Transparent, options.PngScale, appearance);
             try
             {
                 await Clipboard.SetBitmapAsync(bitmap);

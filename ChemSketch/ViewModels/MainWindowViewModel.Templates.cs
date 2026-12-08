@@ -12,13 +12,17 @@ namespace ChemSketch.ViewModels;
 
 public sealed partial class MainWindowViewModel
 {
+    private FunctionalGroupKind selectedFunctionalGroup;
     public FunctionalGroupKind SelectedFunctionalGroup
     {
-        get; private set;
+        get => selectedFunctionalGroup;
+        private set => SetProperty(ref selectedFunctionalGroup, value);
     }
+    private ProjectionKind selectedProjection;
     public ProjectionKind SelectedProjection
     {
-        get; private set;
+        get => selectedProjection;
+        private set => SetProperty(ref selectedProjection, value);
     }
     public ChemicalGroup? SelectedChemicalGroup => Session.Document.Molecules.SelectMany(molecule => molecule.Groups).FirstOrDefault(group => SelectedAtomId is Guid id && group.AtomIds.Contains(id));
     public ChemicalBracket? SelectedBracket => Session.Document.Molecules.SelectMany(molecule => molecule.Brackets)
@@ -30,6 +34,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectGroupTool(FunctionalGroupKind? kind = null)
     {
+        using var stateChange = DeferStateNotifications();
         SelectSelectionTool();
         if (kind.HasValue)
             SelectedFunctionalGroup = kind.Value;
@@ -37,6 +42,7 @@ public sealed partial class MainWindowViewModel
     }
     public void SelectProjectionTool(ProjectionKind? kind = null)
     {
+        using var stateChange = DeferStateNotifications();
         SelectSelectionTool();
         if (kind.HasValue)
             SelectedProjection = kind.Value;
@@ -45,6 +51,7 @@ public sealed partial class MainWindowViewModel
 
     public void PlaceFunctionalGroup(Point2D position, Guid? parentId, bool keepTool)
     {
+        using var stateChange = DeferStateNotifications();
         var command = new AddFunctionalGroupCommand(SelectedFunctionalGroup, position, parentId);
         if (!ExecuteEdit(command))
             return;
@@ -56,6 +63,7 @@ public sealed partial class MainWindowViewModel
     }
     public void PlaceProjection(Point2D position, bool keepTool)
     {
+        using var stateChange = DeferStateNotifications();
         var command = new AddProjectionCommand(SelectedProjection, position, RingRotation);
         if (!ExecuteEdit(command))
             return;
@@ -67,12 +75,14 @@ public sealed partial class MainWindowViewModel
     }
     public void SetGroupExpanded(bool expanded)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedChemicalGroup is { } group)
             ExecuteEdit(new SetGroupExpandedCommand(group.Id, expanded));
     }
 
     public void SetBracket(BracketKind kind, string repeat, int charge, bool remove = false)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedAtomIds.Count == 0)
             return;
         var existing = SelectedBracket;
@@ -81,12 +91,14 @@ public sealed partial class MainWindowViewModel
     }
     public void FlipChair()
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedChair is { } ring)
             ExecuteEdit(new FlipChairCommand(ring.Id));
     }
 
     public void SetChairFace(RingFace face)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedChair is not { } ring || SelectedBond is not { } bond)
             return;
         var anchor = ring.AtomIds.Contains(bond.StartAtomId) ? bond.StartAtomId : bond.EndAtomId;
@@ -95,6 +107,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectAtoms(IEnumerable<Guid> atomIds)
     {
+        using var stateChange = DeferStateNotifications();
         var expanded = new HashSet<Guid>();
         foreach (var id in atomIds)
         {
@@ -108,6 +121,7 @@ public sealed partial class MainWindowViewModel
     }
     public void ToggleAtom(Guid atomId)
     {
+        using var stateChange = DeferStateNotifications();
         var ids = SelectedAtomIds.ToHashSet();
         var molecule = Session.Document.Molecules.First(candidate => candidate.ContainsAtom(atomId));
         var members = molecule.CoupledAtoms(atomId);

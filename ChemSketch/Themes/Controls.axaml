@@ -305,7 +305,8 @@
     </Style>
     <Style Selector="CheckBox.field">
         <Setter Property="MinHeight" Value="{StaticResource Size.Control}" />
-        <Setter Property="Padding" Value="0" />
+        <!-- Fluent maps Padding to the label margin, keeping it clear of the check mark. -->
+        <Setter Property="Padding" Value="{StaticResource Space.CheckBoxContent}" />
         <Setter Property="FontSize" Value="{StaticResource Font.Control}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
         <Setter Property="VerticalContentAlignment" Value="Center" />

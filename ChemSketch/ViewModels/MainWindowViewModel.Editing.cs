@@ -20,27 +20,42 @@ public sealed partial class MainWindowViewModel
     private int pasteNumber;
     private DiagramItem[] copiedMechanisms = [];
     private DiagramItem? copiedDiagram;
-    public IReadOnlySet<Guid> SelectedAtomIds { get; private set; } = new HashSet<Guid>();
+    private IReadOnlySet<Guid> selectedAtomIds = new HashSet<Guid>();
+    public IReadOnlySet<Guid> SelectedAtomIds
+    {
+        get => selectedAtomIds;
+        private set => SetProperty(ref selectedAtomIds, value);
+    }
+    private Guid? selectedDiagramItemId;
     public Guid? SelectedDiagramItemId
     {
-        get; private set;
+        get => selectedDiagramItemId;
+        private set => SetProperty(ref selectedDiagramItemId, value);
     }
     public DiagramItem? SelectedDiagramItem => Session.Document.DiagramItems.FirstOrDefault(item => item.Id == SelectedDiagramItemId);
+    private BondStyle selectedBondStyle;
     public BondStyle SelectedBondStyle
     {
-        get; private set;
+        get => selectedBondStyle;
+        private set => SetProperty(ref selectedBondStyle, value);
     }
+    private RingTemplate selectedRingTemplate;
     public RingTemplate SelectedRingTemplate
     {
-        get; private set;
+        get => selectedRingTemplate;
+        private set => SetProperty(ref selectedRingTemplate, value);
     }
+    private double ringRotation;
     public double RingRotation
     {
-        get; private set;
+        get => ringRotation;
+        private set => SetProperty(ref ringRotation, value);
     }
+    private DiagramItemKind selectedDiagramKind;
     public DiagramItemKind SelectedDiagramKind
     {
-        get; private set;
+        get => selectedDiagramKind;
+        private set => SetProperty(ref selectedDiagramKind, value);
     }
     public bool CanCopy => SelectedAtomId is not null || SelectedDiagramItem is not null;
     public bool CanPaste => copiedFragment is not null || copiedDiagram is not null;
@@ -55,6 +70,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectFragment(Guid atomId)
     {
+        using var stateChange = DeferStateNotifications();
         SelectSelectionTool();
         if (FindAtom(atomId) is null)
             return;
@@ -65,6 +81,7 @@ public sealed partial class MainWindowViewModel
 
     public void MoveFragment(Point2D delta)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedAtomIds.Count == 0 || delta == default)
             return;
         ExecuteEdit(new MoveFragmentCommand(SelectedAtomIds, delta));
@@ -72,6 +89,7 @@ public sealed partial class MainWindowViewModel
 
     public void RotateSelection(double degrees)
     {
+        using var stateChange = DeferStateNotifications();
         if (!CanRotateSelection)
         {
             return;
@@ -128,6 +146,7 @@ public sealed partial class MainWindowViewModel
 
     public void CopySelection()
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedDiagramItem is { } diagram)
         {
             copiedDiagram = MechanismGeometry.Resolve(Session.Document, diagram);
@@ -152,6 +171,7 @@ public sealed partial class MainWindowViewModel
 
     public void PasteSelection()
     {
+        using var stateChange = DeferStateNotifications();
         var offset = new Point2D(96 * (pasteNumber + 1), 48 * (pasteNumber + 1));
         if (copiedDiagram is { } diagram)
         {
@@ -178,6 +198,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectRingTemplate(RingTemplate template)
     {
+        using var stateChange = DeferStateNotifications();
         if (!Enum.IsDefined(template))
             return;
         SelectedRingTemplate = template;
@@ -187,11 +208,13 @@ public sealed partial class MainWindowViewModel
 
     public void RotateRing(double degrees = 30)
     {
+        using var stateChange = DeferStateNotifications();
         RingRotation = (RingRotation + degrees * Math.PI / 180) % Math.Tau;
     }
 
     public void SelectBondStyle(BondStyle style)
     {
+        using var stateChange = DeferStateNotifications();
         if (!Enum.IsDefined(style))
             return;
         if (SelectedTool == CanvasTool.Select && SelectedBondId is Guid id)
@@ -211,12 +234,14 @@ public sealed partial class MainWindowViewModel
 
     public void ReverseSelectedStereo()
     {
+        using var stateChange = DeferStateNotifications();
         if (CanReverseStereo && SelectedBondId is Guid id && FindBond(id) is { } bond)
             ExecuteEdit(new ChangeBondStyleCommand(id, bond.Style, !bond.StereoReversed));
     }
 
     public void ExtendBond(Guid? startId, Guid? endId, Point2D start, Point2D end, bool keepTool)
     {
+        using var stateChange = DeferStateNotifications();
         var command = new ExtendBondCommand(startId, endId, start, end, SelectedBondOrder, SelectedBondStyle, SelectedBondKind);
         if (!ExecuteEdit(command))
             return;
@@ -231,6 +256,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectReactionTool(DiagramItemKind? kind = null)
     {
+        using var stateChange = DeferStateNotifications();
         SelectSelectionTool();
         SelectedTool = CanvasTool.Reaction;
         if (kind.HasValue)
@@ -239,12 +265,14 @@ public sealed partial class MainWindowViewModel
 
     public void SelectDiagramItem(Guid? id)
     {
+        using var stateChange = DeferStateNotifications();
         SelectSelectionTool();
         SelectedDiagramItemId = Session.Document.DiagramItems.Any(item => item.Id == id) ? id : null;
     }
 
     public void PlaceDiagramItem(Point2D start, Point2D end, bool keepTool)
     {
+        using var stateChange = DeferStateNotifications();
         var item = new DiagramItem(Guid.NewGuid(), SelectedDiagramKind, start, end,
             SelectedDiagramKind == DiagramItemKind.Text ? "Văn bản" : "")
         {
@@ -255,6 +283,7 @@ public sealed partial class MainWindowViewModel
 
     public void PlaceDiagramItem(DiagramItem item, bool keepTool)
     {
+        using var stateChange = DeferStateNotifications();
         if (!ExecuteEdit(new AddDiagramItemCommand(item)))
             return;
         if (!keepTool)
@@ -264,6 +293,7 @@ public sealed partial class MainWindowViewModel
 
     public void EditDiagramItem(DiagramItem item)
     {
+        using var stateChange = DeferStateNotifications();
         var old = Session.Document.DiagramItems.FirstOrDefault(candidate => candidate.Id == item.Id);
         if (old is null || old.Kind == item.Kind && old.Start == item.Start && old.End == item.End
             && old.Text == item.Text && old.AboveText == item.AboveText && old.BelowText == item.BelowText

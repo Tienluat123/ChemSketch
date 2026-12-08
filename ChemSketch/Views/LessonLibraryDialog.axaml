@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lessons="using:ChemSketch.Application.Lessons" xmlns:vm="using:ChemSketch.ViewModels" x:DataType="vm:LessonLibraryViewModel"
+        x:Class="ChemSketch.Views.LessonLibraryDialog" Classes="editorWindow dialog"
+        Title="Thư viện bài giảng" Width="940" Height="650" MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="16" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBox x:Name="SearchInput" Text="{Binding Query}" PlaceholderText="Tìm tên bài, chủ đề hoặc mô tả" Classes="field" MaxLength="200" AutomationProperties.Name="Tìm bài giảng" KeyDown="SearchKeyDown" />
+            <Button Grid.Column="1" Content="Tìm / Tải lại" Classes="command outlined" IsEnabled="{Binding CanSearch}" Click="SearchClick" />
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="240,*" ColumnSpacing="16">
+            <Grid RowDefinitions="*,Auto" RowSpacing="8">
+                <ListBox x:Name="LessonList" ItemsSource="{Binding Lessons}" SelectionChanged="SelectionChanged" IsEnabled="{Binding CanSearch}">
+                    <ListBox.ItemTemplate><DataTemplate x:DataType="lessons:LessonSummary">
+                        <StackPanel Spacing="4" Margin="4,8">
+                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Topic}" Classes="caption" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Button Content="‹" Classes="command" IsEnabled="{Binding CanPrevious}" Click="PreviousClick" AutomationProperties.Name="Trang trước" />
+                    <TextBlock Grid.Column="1" Text="{Binding PageSummary}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <Button Grid.Column="2" Content="›" Classes="command" IsEnabled="{Binding CanNext}" Click="NextClick" AutomationProperties.Name="Trang sau" />
+                </Grid>
+            </Grid>
+            <Grid Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="12">
+                <Border Background="{DynamicResource Brush.Canvas}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="1" CornerRadius="{StaticResource Radius.Popup}" Padding="12" MinHeight="112">
+                    <Grid>
+                        <TextBlock x:Name="PreviewHint" Text="Chọn bài trong danh sách để xem trước." Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <Viewbox Stretch="Uniform"><ContentControl x:Name="Preview" IsHitTestVisible="False" /></Viewbox>
+                    </Grid>
+                </Border>
+                <ScrollViewer Grid.Row="1" MaxHeight="260" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="8" IsEnabled="{Binding CanSearch}">
+                        <TextBlock Text="Thông tin bài giảng" Classes="sectionTitle" />
+                        <TextBox Text="{Binding Title}" PlaceholderText="Tên bài" MaxLength="120" Classes="field" AutomationProperties.Name="Tên bài giảng" />
+                        <TextBox Text="{Binding Topic}" PlaceholderText="Chủ đề" MaxLength="80" Classes="field" AutomationProperties.Name="Chủ đề" />
+                        <TextBox Text="{Binding Description}" PlaceholderText="Mô tả ngắn" MaxLength="2000" AcceptsReturn="True" TextWrapping="Wrap" Classes="field multiline" MinHeight="64" AutomationProperties.Name="Mô tả bài giảng" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Button Content="Dùng bản vẽ hiện tại" Classes="command" Click="CurrentClick" />
+                            <Button Content="Lưu thành bài mới" Classes="command outlined" IsEnabled="{Binding CanSave}" Click="CreateClick" />
+                            <Button Content="Cập nhật từ bản vẽ hiện tại…" Classes="command" IsEnabled="{Binding CanUpdate}" Click="UpdateClick" />
+                            <Button Content="Xóa bài…" Classes="command danger" IsEnabled="{Binding CanOpen}" Click="DeleteClick" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Text="{Binding Status}" Classes="caption" TextWrapping="Wrap" MaxHeight="64" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Đóng" Classes="command" IsCancel="True" Click="CloseClick" />
+            <Button Grid.Column="2" Content="Mở bài để chỉnh sửa" Classes="command primary" IsEnabled="{Binding CanOpen}" Click="OpenClick" />
+        </Grid>
+    </Grid>
+</Window>

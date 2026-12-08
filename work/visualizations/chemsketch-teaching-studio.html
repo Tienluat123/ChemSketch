@@ -1,0 +1,185 @@
+<div id="chem-teaching-studio" aria-label="Concept ChemSketch: bàn soạn bài hóa học">
+  <style>
+    #chem-teaching-studio {
+      --cs-surface: light-dark(#ffffff, #202c33);
+      --cs-paper: light-dark(#fbfcfd, #17232b);
+      --cs-chrome: light-dark(#f2f6f8, #27363f);
+      --cs-ink: light-dark(#253746, #e3ebef);
+      --cs-secondary: light-dark(#536c7b, #b5c7d1);
+      --cs-stroke: light-dark(#d6e0e6, #40545f);
+      --cs-accent: light-dark(#2c647d, #8ec9df);
+      --cs-on-accent: light-dark(#ffffff, #17232b);
+      --cs-selected: light-dark(#dfecf3, #304c5b);
+      --cs-radius: 8px;
+      font: 400 13px/1.5 Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--cs-ink);
+    }
+    #chem-teaching-studio * { box-sizing: border-box; }
+    #chem-teaching-studio [hidden] { display: none !important; }
+    #chem-teaching-studio .cs-window { background: var(--cs-surface); border: 1px solid var(--cs-stroke); border-radius: 12px; overflow: hidden; }
+    #chem-teaching-studio .cs-header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 18px; padding-right: 96px; border-bottom: 1px solid var(--cs-stroke); }
+    #chem-teaching-studio .cs-brand { font-size: 16px; font-weight: 500; letter-spacing: -.4px; }
+    #chem-teaching-studio .cs-doc { color: var(--cs-secondary); flex: 1; min-width: 130px; }
+    #chem-teaching-studio button { font: inherit; color: inherit; border: 1px solid transparent; background: transparent; min-height: 34px; padding: 6px 10px; border-radius: var(--cs-radius); display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    #chem-teaching-studio button:hover { background: var(--cs-chrome); }
+    #chem-teaching-studio button:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 2px; }
+    #chem-teaching-studio button[aria-pressed="true"], #chem-teaching-studio .cs-main { color: var(--cs-on-accent); background: var(--cs-accent); }
+    #chem-teaching-studio .cs-main:hover { background: var(--cs-accent); }
+    #chem-teaching-studio .cs-modes { display: flex; flex-wrap: wrap; gap: 4px; }
+    #chem-teaching-studio .cs-body { display: grid; grid-template-columns: 60px minmax(0, 1fr) 240px; min-height: 460px; }
+    #chem-teaching-studio .cs-rail { background: var(--cs-surface); padding: 14px 8px; border-right: 1px solid var(--cs-stroke); display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+    #chem-teaching-studio .cs-rail button { min-height: 40px; padding: 8px; }
+    #chem-teaching-studio .cs-canvas { min-width: 0; background: var(--cs-paper); display: flex; flex-direction: column; padding: 24px; gap: 12px; }
+    #chem-teaching-studio .cs-eyebrow { color: var(--cs-secondary); font-size: 12px; letter-spacing: .04em; }
+    #chem-teaching-studio .cs-heading { font-size: 21px; line-height: 1.3; letter-spacing: -.5px; font-weight: 500; margin: 4px 0 0; }
+    #chem-teaching-studio .cs-diagram { flex: 1; display: grid; place-items: center; min-height: 230px; }
+    #chem-teaching-studio .cs-diagram svg { width: 100%; max-width: 440px; height: auto; color: var(--cs-ink); }
+    #chem-teaching-studio .cs-curve { stroke: var(--cs-accent); }
+    #chem-teaching-studio .cs-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-top: 1px solid var(--cs-stroke); padding-top: 14px; }
+    #chem-teaching-studio .cs-step { border-color: var(--cs-stroke); background: var(--cs-surface); }
+    #chem-teaching-studio .cs-step[aria-pressed="true"] { color: var(--cs-accent); background: var(--cs-selected); border-color: var(--cs-accent); }
+    #chem-teaching-studio .cs-inspector { border-left: 1px solid var(--cs-stroke); padding: 20px 18px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+    #chem-teaching-studio .cs-section { display: flex; flex-direction: column; gap: 10px; }
+    #chem-teaching-studio .cs-section-title { font-weight: 500; margin: 0; }
+    #chem-teaching-studio .cs-field { display: flex; flex-direction: column; gap: 6px; }
+    #chem-teaching-studio .cs-field > span { color: var(--cs-secondary); font-size: 12px; }
+    #chem-teaching-studio input[type="text"] { width: 100%; min-width: 0; min-height: 34px; border: 1px solid var(--cs-stroke); border-radius: var(--cs-radius); padding: 6px 8px; font: inherit; background: var(--cs-paper); color: var(--cs-ink); }
+    #chem-teaching-studio .cs-check { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+    #chem-teaching-studio .cs-check input { margin: 0; width: 18px; height: 18px; accent-color: var(--cs-accent); flex: none; }
+    #chem-teaching-studio .cs-summary { margin-left: auto; font-size: 12px; color: var(--cs-secondary); }
+    #chem-teaching-studio .cs-footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--cs-stroke); padding: 9px 16px; background: var(--cs-surface); font-size: 12px; color: var(--cs-secondary); }
+    #chem-teaching-studio .cs-hint { color: var(--cs-secondary); font-size: 12px; margin: 0; }
+    #chem-teaching-studio .cs-lesson { display: flex; flex-direction: column; gap: 12px; }
+    #chem-teaching-studio .cs-lesson p { margin: 0; }
+    #chem-teaching-studio.cs-teach .cs-body { grid-template-columns: minmax(0, 1fr) 240px; }
+    #chem-teaching-studio.cs-teach .cs-rail { display: none; }
+    #chem-teaching-studio.cs-teach .cs-canvas { padding: 32px; }
+    #chem-teaching-studio.cs-compact .cs-inspector { gap: 12px; }
+    #chem-teaching-studio.cs-compact .cs-section { gap: 4px; }
+    @media (max-width: 650px) {
+      #chem-teaching-studio .cs-header { padding: 12px; padding-right: 90px; gap: 10px; }
+      #chem-teaching-studio .cs-body, #chem-teaching-studio.cs-teach .cs-body { grid-template-columns: minmax(0, 1fr); }
+      #chem-teaching-studio .cs-rail { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--cs-stroke); padding: 8px 12px; flex-wrap: wrap; }
+      #chem-teaching-studio .cs-canvas, #chem-teaching-studio.cs-teach .cs-canvas { padding: 20px 12px; }
+      #chem-teaching-studio .cs-inspector { border-left: 0; border-top: 1px solid var(--cs-stroke); padding: 16px; }
+      #chem-teaching-studio .cs-diagram { min-height: 210px; }
+    }
+    @media (pointer: coarse) { #chem-teaching-studio button { min-height: 44px; } }
+  </style>
+  <div class="cs-window" aria-label="Bàn soạn bài ChemSketch">
+    <header class="cs-header">
+      <span class="cs-brand">ChemSketch</span>
+      <span class="cs-doc">Cơ chế SN2</span>
+      <div class="cs-modes" role="group" aria-label="Chế độ làm việc">
+        <button type="button" class="cursor-interaction" data-mode="edit" aria-pressed="true">Soạn bài</button>
+        <button type="button" class="cursor-interaction" data-mode="teach" aria-pressed="false"><i data-lucide="presentation" aria-hidden="true"></i>Trình bày</button>
+      </div>
+    </header>
+    <div class="cs-body">
+      <nav class="cs-rail" aria-label="Công cụ minh họa">
+        <button type="button" class="cursor-interaction" data-tool="edit" aria-label="Chỉnh sửa" data-tooltip="Chỉnh sửa" aria-pressed="true"><i data-lucide="mouse-pointer-2" aria-hidden="true"></i></button>
+        <button type="button" class="cursor-interaction" data-tool="atom" aria-label="Atom" data-tooltip="Atom" aria-pressed="false">C</button>
+        <button type="button" class="cursor-interaction" data-tool="bond" aria-label="Bond" data-tooltip="Bond" aria-pressed="false"><i data-lucide="slash" aria-hidden="true"></i></button>
+        <button type="button" class="cursor-interaction" data-tool="ring" aria-label="Ring" data-tooltip="Ring" aria-pressed="false"><i data-lucide="hexagon" aria-hidden="true"></i></button>
+        <button type="button" class="cursor-interaction" data-tool="mechanism" aria-label="Cơ chế" data-tooltip="Cơ chế" aria-pressed="false"><i data-lucide="move-up-right" aria-hidden="true"></i></button>
+      </nav>
+      <main class="cs-canvas">
+        <div><div class="cs-eyebrow">HÓA HỌC HỮU CƠ</div><h2 class="cs-heading">Một cơ chế, từng bước rõ ràng.</h2></div>
+        <div class="cs-diagram">
+          <svg viewBox="0 0 360 240" role="img" aria-label="Minh họa phản ứng SN2 của hydroxide với methyl bromide">
+            <defs><marker id="cs-electron-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--cs-accent)" stroke-width="1.5" /></marker></defs>
+            <g data-species="reactants" fill="currentColor" font-size="22" font-family="Inter, sans-serif">
+              <text x="30" y="137">HO⁻</text><circle cx="84" cy="118" r="1.8" /><circle cx="84" cy="126" r="1.8" />
+              <text x="106" y="137">+</text><text x="148" y="137">CH₃</text>
+              <line x1="195" y1="129" x2="241" y2="129" stroke="currentColor" stroke-width="2" />
+              <text x="253" y="137">Br</text>
+            </g>
+            <g data-species="arrows" hidden fill="none" stroke-width="2" class="cs-curve" marker-end="url(#cs-electron-head)">
+              <path d="M84 119 C90 57 155 57 168 108" /><path d="M218 129 C221 72 273 70 269 108" />
+            </g>
+            <g data-species="products" hidden fill="currentColor" font-size="22" font-family="Inter, sans-serif">
+              <text x="66" y="137">CH₃OH</text><text x="193" y="137">+</text><text x="247" y="137">Br⁻</text>
+            </g>
+            <text x="180" y="194" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" fill="var(--cs-secondary)" data-diagram-label>Chất đầu</text>
+          </svg>
+        </div>
+        <div class="cs-steps" role="group" aria-label="Các khung trình bày do người soạn tạo">
+          <button type="button" class="cs-step cursor-interaction" data-step="0" aria-pressed="true">1 · Chất đầu</button>
+          <button type="button" class="cs-step cursor-interaction" data-step="1" aria-pressed="false">2 · Electron</button>
+          <button type="button" class="cs-step cursor-interaction" data-step="2" aria-pressed="false">3 · Sản phẩm</button>
+        </div>
+      </main>
+      <aside class="cs-inspector" aria-label="Thuộc tính và ghi chú">
+        <div data-edit-panel>
+          <div class="cs-section"><p class="cs-section-title">Thuộc tính Atom</p><label class="cs-field"><span>Element</span><input type="text" value="C" readonly aria-label="Nguyên tố carbon trong bản phác thảo" /></label></div>
+          <div class="cs-section" style="margin-top: 20px">
+            <p class="cs-section-title">Hydrogen</p>
+            <label class="cs-check"><input type="checkbox" checked data-auto-h /><span>Tự tính số H</span><span class="cs-summary" data-h-summary>3 H</span></label>
+            <label class="cs-check"><input type="checkbox" checked data-show-h /><span>Hiện H trên nhãn</span></label>
+            <label class="cs-check"><input type="checkbox" checked /><span>Dùng D/T cho H</span></label>
+          </div>
+          <div class="cs-section" style="margin-top: 20px"><p class="cs-section-title">Công cụ</p><p class="cs-hint" data-tool-detail>Chọn đối tượng để sửa thuộc tính.</p></div>
+        </div>
+        <div class="cs-lesson" data-teach-panel hidden>
+          <p class="cs-section-title">Ghi chú giảng dạy</p>
+          <p data-lesson-note>Nhận diện nucleophile HO⁻ và nhóm rời Br.</p>
+          <button type="button" class="cs-main cursor-interaction" data-reveal>Ẩn lời giải</button>
+          <p class="cs-hint">Các khung do người soạn dựng; không mô phỏng diễn biến theo thời gian.</p>
+        </div>
+      </aside>
+    </div>
+    <footer class="cs-footer"><span>Bản phác thảo · Chưa triển khai trong app</span><span data-current-state aria-live="polite">Soạn bài · Khung 1/3</span></footer>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('chem-teaching-studio');
+      const state = { mode: 'edit', step: 0, tool: 'edit', hidden: false, autoH: true, showH: true, compact: false, radius: 8 };
+      const notes = ['Nhận diện nucleophile HO⁻ và nhóm rời Br.', 'Hai mũi tên biểu diễn chuyển cặp electron trong cùng một bước SN2.', 'Sản phẩm minh họa: CH₃OH và Br⁻.'];
+      const labels = ['Chất đầu', 'Mũi tên chuyển cặp electron', 'Sản phẩm'];
+      const tools = { edit: 'Chọn đối tượng để sửa thuộc tính.', atom: 'Chọn nguyên tố rồi đặt hoặc thay Atom.', bond: 'Chọn hai Atom để tạo liên kết.', ring: 'Chọn mẫu vòng và xem vị trí đặt.', mechanism: 'Đặt điểm đầu và cuối mũi tên electron.' };
+      const saved = window.openai?.widgetState?.modelContent;
+      function applySaved(value) {
+        if (!value || value.concept !== 'teaching-studio') return;
+        if (['edit', 'teach'].includes(value.mode)) state.mode = value.mode;
+        if ([0, 1, 2].includes(value.step)) state.step = value.step;
+      }
+      applySaved(saved);
+      function remember() {
+        window.openai?.setWidgetState?.({ modelContent: { concept: 'teaching-studio', mode: state.mode, step: state.step }, privateContent: null })?.catch(() => {});
+      }
+      function render() {
+        root.classList.toggle('cs-teach', state.mode === 'teach');
+        root.classList.toggle('cs-compact', state.compact);
+        root.style.setProperty('--cs-radius', state.radius + 'px');
+        root.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode)));
+        root.querySelectorAll('[data-step]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.step) === state.step)));
+        root.querySelectorAll('[data-tool]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tool === state.tool)));
+        root.querySelector('[data-edit-panel]').hidden = state.mode !== 'edit';
+        root.querySelector('[data-teach-panel]').hidden = state.mode !== 'teach';
+        const concealed = state.mode === 'teach' && state.hidden;
+        root.querySelector('[data-species="reactants"]').toggleAttribute('hidden', state.step === 2 && !concealed);
+        root.querySelector('[data-species="arrows"]').toggleAttribute('hidden', state.step !== 1 || concealed);
+        root.querySelector('[data-species="products"]').toggleAttribute('hidden', state.step !== 2 || concealed);
+        root.querySelector('[data-diagram-label]').textContent = concealed ? 'Phần lời giải đang ẩn' : labels[state.step];
+        root.querySelector('[data-lesson-note]').textContent = concealed ? 'Em dự đoán cặp electron sẽ chuyển về đâu?' : notes[state.step];
+        root.querySelector('[data-tool-detail]').textContent = tools[state.tool];
+        root.querySelector('[data-reveal]').textContent = state.hidden ? 'Hiện lời giải' : 'Ẩn lời giải';
+        root.querySelector('[data-current-state]').textContent = (state.mode === 'teach' ? 'Trình bày' : 'Soạn bài') + ' · Khung ' + (state.step + 1) + '/3';
+        root.querySelector('[data-h-summary]').textContent = state.autoH ? (state.showH ? '3 H' : 'Ẩn nhãn H') : 'Thủ công';
+      }
+      root.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => { state.mode = button.dataset.mode; render(); remember(); }));
+      root.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => { state.step = Number(button.dataset.step); render(); remember(); }));
+      root.querySelectorAll('[data-tool]').forEach(button => button.addEventListener('click', () => { state.tool = button.dataset.tool; render(); }));
+      root.querySelector('[data-reveal]').addEventListener('click', () => { state.hidden = !state.hidden; render(); });
+      root.querySelector('[data-auto-h]').addEventListener('change', event => { state.autoH = event.target.checked; render(); });
+      root.querySelector('[data-show-h]').addEventListener('change', event => { state.showH = event.target.checked; render(); });
+      window.addEventListener('openai:set_globals', event => { applySaved(event.detail?.globals?.widgetState?.modelContent); render(); });
+      render();
+      if (globalThis.Tweak) {
+        const tweak = new Tweak({ container: root, onChange: render });
+        tweak.addToggle(state, 'compact', { label: 'Thuộc tính gọn hơn' });
+        tweak.addSlider(state, 'radius', { label: 'Bo góc', min: 4, max: 12, step: 2, unit: 'px' });
+      }
+    })();
+  </script>
+</div>

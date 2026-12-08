@@ -16,7 +16,9 @@ public partial class App : Avalonia.Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow();
+            var services = new DesktopServices();
+            desktop.MainWindow = new MainWindow(services.CreateEditor(), services.CreateLibrary(), services.Serializer);
+            desktop.Exit += (_, _) => services.Dispose();
         }
 
         base.OnFrameworkInitializationCompleted();

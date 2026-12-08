@@ -88,9 +88,9 @@ public sealed partial class MoleculeCanvas
                 if (placement.ParentId is Guid id)
                 {
                     var anchor = Document!.Molecules.SelectMany(molecule => molecule.Atoms).First(atom => atom.Id == id);
-                    context.DrawLine(new Pen(Brushes.SlateGray, 2), new Point(anchor.Position.X, anchor.Position.Y), new Point(placement.Position.X, placement.Position.Y));
+                    context.DrawLine(new Pen(Appearance.Ink, Appearance.BondThickness), new Point(anchor.Position.X, anchor.Position.Y), new Point(placement.Position.X, placement.Position.Y));
                 }
-                var label = new TextLayout(FunctionalGroupCatalog.Get(FunctionalGroup).Alias, Typeface.Default, 18, Brushes.SlateGray);
+                var label = new TextLayout(FunctionalGroupCatalog.Get(FunctionalGroup).Alias, Appearance.AtomTypeface, Appearance.AtomFontSize, Appearance.Ink);
                 label.Draw(context, new Point(placement.Position.X - label.Width / 2, placement.Position.Y - label.Height / 2));
             }
         }

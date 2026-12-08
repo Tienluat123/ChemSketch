@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ChemSketch.Views.Inspectors.BondInspectorView">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="20" Margin="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="sectionTitle" Text="Ký hiệu" />
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Nhãn cấu hình" />
+                        <ComboBox x:Name="BondStereoInput" Classes="field" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Không" />
+                            <ComboBoxItem Content="E" />
+                            <ComboBoxItem Content="Z" />
+                            <ComboBoxItem Content="cis" />
+                            <ComboBoxItem Content="trans" />
+                        </ComboBox>
+                    </StackPanel>
+                    <CheckBox x:Name="BondDirectionInput" Content="Đảo mũi tên Coordinate" Classes="field" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel x:Name="ChairSubstituentPanel" Spacing="12" IsVisible="False">
+                    <TextBlock Classes="sectionTitle" Text="Nhóm thế trên Chair" />
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Mặt của Ring" />
+                        <ComboBox x:Name="ChairFaceInput" SelectedIndex="0" Classes="field" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Up" />
+                            <ComboBoxItem Content="Down" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Vị trí" />
+                        <ComboBox x:Name="ChairRoleInput" SelectedIndex="0" Classes="field" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Axial" />
+                            <ComboBoxItem Content="Equatorial" />
+                        </ComboBox>
+                    </StackPanel>
+                    <Button Classes="command outlined" Content="Áp dụng vị trí" Click="ApplyChairFaceClick" HorizontalAlignment="Left" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="1" Classes="inspectorFooter">
+            <Button x:Name="ApplyButton" Classes="command primary" MinWidth="96" Content="Áp dụng" Click="ApplyBondNotationClick" HorizontalAlignment="Right" />
+        </Border>
+    </Grid>
+</UserControl>

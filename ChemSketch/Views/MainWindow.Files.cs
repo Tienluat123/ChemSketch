@@ -15,11 +15,11 @@ public partial class MainWindow
 
     private async Task<bool> SaveDocumentAsync(bool saveAs = false, bool fromTransition = false)
     {
-        if ((isFileOperationInProgress && !fromTransition) || viewModel.IsSaving || viewModel.IsOpening)
+        if ((viewModel.IsFileOperationInProgress && !fromTransition) || viewModel.IsSaving || viewModel.IsOpening)
             return false;
-        var previousBusy = isFileOperationInProgress;
-        isFileOperationInProgress = true;
-        UpdateView();
+        var previousBusy = viewModel.IsFileOperationInProgress;
+        viewModel.IsFileOperationInProgress = true;
+
         try
         {
             var path = saveAs ? null : viewModel.CurrentFilePath;
@@ -50,7 +50,7 @@ public partial class MainWindow
             return saved;
         }
         catch (Exception error) { viewModel.ReportSaveFailure(error.Message); return false; }
-        finally { isFileOperationInProgress = previousBusy; UpdateView(); }
+        finally { viewModel.IsFileOperationInProgress = previousBusy; }
     }
 
     private async void SaveAsClick(object? sender, RoutedEventArgs args) => await SaveDocumentAsync(saveAs: true);
@@ -62,13 +62,13 @@ public partial class MainWindow
 
     private async Task OpenDocumentAsync()
     {
-        if (isFileOperationInProgress || viewModel.IsSaving || viewModel.IsOpening)
+        if (viewModel.IsFileOperationInProgress || viewModel.IsSaving || viewModel.IsOpening)
         {
             return;
         }
 
-        isFileOperationInProgress = true;
-        UpdateView();
+        viewModel.IsFileOperationInProgress = true;
+
         try
         {
             if (!StorageProvider.CanOpen)
@@ -106,7 +106,6 @@ public partial class MainWindow
             viewModel.OpenDocument(document, filePath);
             suppressRecovery = false;
             lastRecoveryRevision = -1;
-
         }
         catch (Exception exception)
         {
@@ -114,8 +113,7 @@ public partial class MainWindow
         }
         finally
         {
-            isFileOperationInProgress = false;
-            UpdateView();
+            viewModel.IsFileOperationInProgress = false;
         }
     }
 

@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ChemSketch.Views.DrawingStyleDialog" Classes="editorWindow dialog"
+        Title="Kiểu bản vẽ" Width="720" Height="600" MinWidth="600" MinHeight="480"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <Grid Margin="16" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <StackPanel Spacing="4">
+            <TextBlock Text="Kiểu bản vẽ" FontSize="{StaticResource Font.Title}" FontWeight="SemiBold" />
+            <TextBlock Text="Chọn kiểu có sẵn hoặc chỉnh font và nét. Áp dụng cho canvas, PNG và SVG." Classes="caption" TextWrapping="Wrap" />
+        </StackPanel>
+        <Grid Grid.Row="1" ColumnDefinitions="224,*" ColumnSpacing="16">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12" Margin="0,0,8,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Kiểu có sẵn" Classes="fieldLabel" />
+                        <ComboBox x:Name="PresetInput" Classes="field" AutomationProperties.Name="Kiểu bản vẽ có sẵn" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Font nhãn Atom / Group" Classes="fieldLabel" />
+                        <ComboBox x:Name="AtomFontInput" Classes="field" AutomationProperties.Name="Font nhãn hóa học" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Font đoạn chữ" Classes="fieldLabel" />
+                        <ComboBox x:Name="TextFontInput" Classes="field" AutomationProperties.Name="Font đoạn chữ chú thích" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Cỡ chữ Atom" Classes="fieldLabel" />
+                        <NumericUpDown x:Name="FontSizeInput" Classes="field" Minimum="14" Maximum="24" Increment="1" FormatString="0" AutomationProperties.Name="Cỡ chữ Atom" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Độ dày nét Bond" Classes="fieldLabel" />
+                        <NumericUpDown x:Name="ThicknessInput" Classes="field" Minimum="1" Maximum="4" Increment="0.25" FormatString="0.##" AutomationProperties.Name="Độ dày nét liên kết" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Khoảng cách nét Bond đôi" Classes="fieldLabel" />
+                        <NumericUpDown x:Name="SpacingInput" Classes="field" Minimum="3" Maximum="8" Increment="0.5" FormatString="0.#" AutomationProperties.Name="Khoảng cách nét liên kết đôi" />
+                    </StackPanel>
+                    <CheckBox x:Name="ColorsInput" Classes="field" Content="Tô màu nguyên tố" />
+                    <CheckBox x:Name="GridInput" Classes="field" Content="Hiện lưới khi vẽ" />
+                </StackPanel>
+            </ScrollViewer>
+            <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12">
+                <TextBlock Text="Xem trước" Classes="sectionTitle" />
+                <Border Grid.Row="1" Background="{DynamicResource Brush.Canvas}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="1" CornerRadius="{StaticResource Radius.Popup}" Padding="16" ClipToBounds="True">
+                    <Viewbox Stretch="Uniform"><ContentControl x:Name="StylePreview" IsHitTestVisible="False" /></Viewbox>
+                </Border>
+                <CheckBox x:Name="SampleInput" Grid.Row="2" Classes="field" Content="Dùng mẫu minh họa" IsChecked="True" />
+                <TextBlock Grid.Row="3" Text="Nhãn nguyên tố và điều kiện phản ứng dùng font hóa học; đoạn chữ dùng font chú thích. Lưới chỉ hiện trên canvas." Classes="caption" TextWrapping="Wrap" />
+            </Grid>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock x:Name="StyleStatus" Text="Kiểu được giữ trong phiên làm việc hiện tại." Classes="caption" TextWrapping="Wrap" MaxHeight="48" />
+            <Button Grid.Column="1" Classes="command" Content="Hủy" IsCancel="True" Click="CancelClick" />
+            <Button x:Name="ApplyButton" Grid.Column="2" Classes="command primary" Content="Áp dụng" Click="ApplyClick" />
+        </Grid>
+    </Grid>
+</Window>

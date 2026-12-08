@@ -8,6 +8,7 @@ using ChemSketch.Application.Documents;
 using ChemSketch.Domain.Documents;
 using ChemSketch.Export;
 using ChemSketch.Infrastructure.Lookup;
+using ChemSketch.Rendering.Styles;
 
 namespace ChemSketch.Views;
 
@@ -22,12 +23,14 @@ public partial class StructureLookupDialog : Window
     private string observedQuery = "";
     private bool changingQuery;
     private bool closed;
+    private readonly DrawingStyle appearance;
 
     public StructureLookupDialog() : this(new PubChemStructureResolver()) { }
 
     public StructureLookupDialog(IStructureResolver resolver, IStructureSuggestionProvider? suggestionProvider = null,
-        StructureLookupHistory? history = null)
+        StructureLookupHistory? history = null, DrawingStyle? appearance = null)
     {
+        this.appearance = appearance ?? DrawingStyle.Default;
         this.resolver = resolver;
         this.suggestionProvider = suggestionProvider ?? new PubChemSuggestionProvider();
         this.history = history ?? new StructureLookupHistory();
@@ -129,7 +132,7 @@ public partial class StructureLookupDialog : Window
                 return;
             var document = new ChemicalDocument(Guid.NewGuid(), structure.Name);
             document.AddMolecule(structure.Molecule.DeepClone());
-            StructurePreview.Content = DocumentImageExporter.CreateVisual(document, false);
+            StructurePreview.Content = DocumentImageExporter.CreateVisual(document, false, appearance);
             PreviewHint.IsVisible = false;
             result = structure;
             resultQuery = query;

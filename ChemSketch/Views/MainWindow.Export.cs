@@ -61,13 +61,13 @@ public partial class MainWindow
             {
                 clipboardBitmap?.Dispose();
                 clipboardBitmap = bitmap;
-            }, exportOptions);
+            }, exportOptions, viewModel.DrawingAppearance);
             await dialog.ShowDialog(this);
             exportOptions = dialog.Options;
             if (dialog.CompletedMessage is not null)
-                StatusLabel.Text = dialog.CompletedMessage;
+                viewModel.ReportStatus(dialog.CompletedMessage);
         }
-        catch (Exception error) { StatusLabel.Text = "Không mở được bản xuất: " + error.Message; }
+        catch (Exception error) { viewModel.ReportStatus("Không mở được bản xuất: " + error.Message); }
         finally { exporting = false; }
     }
 }

@@ -31,13 +31,13 @@ public partial class MainWindow
             fragment.AddMolecule(MolecularGraph.Copy(document, ids));
             foreach (var mechanism in document.AttachedMechanisms(ids))
                 fragment.AddDiagramItem(mechanism.DeepClone());
-            if (DocumentDrawingBounds.Measure(fragment) is { } bounds)
+            if (DocumentDrawingBounds.Measure(fragment, viewModel.DrawingAppearance) is { } bounds)
                 objects.Add(new(ids.ToArray(), null, new(bounds.X, bounds.Y, bounds.Width, bounds.Height)));
         }
         if (reactionRow)
             foreach (var item in document.DiagramItems.Where(item => item.Kind != DiagramItemKind.Text && !item.IsElectronFlow))
             {
-                var bounds = DiagramRenderer.Bounds(item, document).Inflate(12);
+                var bounds = DiagramRenderer.Bounds(item, document, viewModel.DrawingAppearance).Inflate(12);
                 objects.Add(new(Array.Empty<Guid>(), item.Id, new(bounds.X, bounds.Y, bounds.Width, bounds.Height)));
             }
         return objects;
@@ -53,15 +53,15 @@ public partial class MainWindow
             var moves = LayoutPlanner.Create(objects, layout);
             if (moves.Count == 0)
             {
-                StatusLabel.Text = objects.Count < 2 ? "Chọn ít nhất hai cấu trúc, hoặc bỏ chọn để sắp xếp toàn bản vẽ." : "Các cấu trúc đã ở đúng vị trí.";
+                viewModel.ReportStatus(objects.Count < 2 ? "Chọn ít nhất hai cấu trúc, hoặc bỏ chọn để sắp xếp toàn bản vẽ." : "Các cấu trúc đã ở đúng vị trí.");
                 return;
             }
             viewModel.Session.Execute(new ArrangeDrawingCommand(moves));
-            UpdateView();
+
             Canvas.FitToDrawing();
-            StatusLabel.Text = "Đã sắp xếp. Ctrl/Cmd+Z để hoàn tác.";
+            viewModel.ReportStatus("Đã sắp xếp. Ctrl/Cmd+Z để hoàn tác.");
             LayoutMenuButton.Flyout?.Hide();
         }
-        catch (Exception error) { StatusLabel.Text = "Không sắp xếp được: " + error.Message; }
+        catch (Exception error) { viewModel.ReportStatus("Không sắp xếp được: " + error.Message); }
     }
 }

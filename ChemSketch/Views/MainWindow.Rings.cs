@@ -77,7 +77,7 @@ public partial class MainWindow
             viewModel.SelectRingSize(size);
         }
         RingLibraryFlyout.Hide();
-        UpdateView();
+
         Canvas.Focus();
     }
 

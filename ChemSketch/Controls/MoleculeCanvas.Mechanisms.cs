@@ -71,7 +71,7 @@ public sealed partial class MoleculeCanvas
                 return true;
             }
 
-        if (DiagramRenderer.Hit(item, point, Document))
+        if (DiagramRenderer.Hit(item, point, Document, Appearance))
         {
             BeginDiagramMove(args, point, item);
             args.Handled = true;

@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using ChemSketch.Domain.Chemistry;
 using ChemSketch.Domain.Geometry;
+using ChemSketch.Rendering.Styles;
 
 namespace ChemSketch.Rendering.Atoms;
 
@@ -13,7 +14,23 @@ namespace ChemSketch.Rendering.Atoms;
 public sealed class AtomLabelRenderer
 {
     private readonly IBrush paper;
-    public AtomLabelRenderer(IBrush? paper = null) => this.paper = paper ?? Brushes.White;
+    private readonly DrawingStyle style;
+    private const int MaximumCachedLabels = 512;
+    private readonly Dictionary<LabelKey, Label> cache = new();
+    private readonly Dictionary<Guid, LabelKey> frameKeys = new();
+    private Molecule? frameMolecule;
+    private readonly record struct LabelKey(string Element, AtomNotation Notation, string? Alias, int Charge, int Hydrogens, bool Prefix);
+
+    internal void BeginMolecule(Molecule molecule)
+    {
+        frameMolecule = molecule;
+        frameKeys.Clear();
+    }
+    public AtomLabelRenderer(IBrush? paper = null, DrawingStyle? style = null)
+    {
+        this.paper = paper ?? Brushes.White;
+        this.style = style ?? DrawingStyle.Default;
+    }
     private sealed record LabelPart(TextLayout Text, Point Position);
     private sealed record Label(IReadOnlyList<LabelPart> Parts, Rect Bounds, IReadOnlyList<Point> Dots);
 
@@ -23,11 +40,13 @@ public sealed class AtomLabelRenderer
         && atom.Notation.LonePairCount == 0 && atom.Notation.RadicalElectrons == 0
         && atom.Notation.PartialCharge == PartialCharge.None && atom.Notation.StereoLabel.Length == 0;
 
-    public Rect Bounds(Atom atom, Molecule molecule, Point2D position, string? alias = null) => Build(atom, molecule, position, alias).Bounds;
+    public Rect Bounds(Atom atom, Molecule molecule, Point2D position, string? alias = null)
+        => GetLabel(atom, molecule, alias).Bounds.Translate(new Vector(position.X, position.Y));
 
     public void Draw(DrawingContext context, Atom atom, Molecule molecule, Point2D position, string? alias = null)
     {
-        var label = Build(atom, molecule, position, alias);
+        var label = GetLabel(atom, molecule, alias);
+        using var translation = context.PushTransform(Matrix.CreateTranslation(position.X, position.Y));
         context.FillRectangle(paper, label.Bounds.Inflate(2));
         foreach (var part in label.Parts)
             part.Text.Draw(context, part.Position);
@@ -39,7 +58,7 @@ public sealed class AtomLabelRenderer
     {
         if (alias is null && IsImplicitCarbon(atom))
             return 0;
-        var bounds = Build(atom, molecule, start, alias).Bounds.Inflate(4);
+        var bounds = Bounds(atom, molecule, start, alias).Inflate(4);
         var dx = end.X - start.X;
         var dy = end.Y - start.Y;
         var length = Math.Sqrt(dx * dx + dy * dy);
@@ -52,55 +71,65 @@ public sealed class AtomLabelRenderer
         return Math.Max(0, Math.Min(horizontal, vertical));
     }
 
-    private static Label Build(Atom atom, Molecule molecule, Point2D center, string? alias)
+    private Label GetLabel(Atom atom, Molecule molecule, string? alias)
     {
-        var notation = atom.Notation;
-        var brush = new SolidColorBrush(Color.Parse(atom.Element.Symbol switch
+        var inFrame = ReferenceEquals(frameMolecule, molecule);
+        if (!inFrame || !frameKeys.TryGetValue(atom.Id, out var key))
         {
-            "O" => "#C95F57",
-            "N" => "#4676AA",
-            "S" => "#AB7B22",
-            "F" or "Cl" => "#398267",
-            _ => "#344653"
-        }));
-        var symbol = alias is not null ? SubscriptDigits(alias) : (notation.LabelKind == AtomLabelKind.Element ? atom.Element.Symbol
+            var hydrogens = alias is null && atom.Notation.ShowHydrogens && atom.Notation.LabelKind == AtomLabelKind.Element
+                && atom.Element.Symbol != "H" ? HydrogenCalculator.Count(molecule, atom) : 0;
+            var neighbors = hydrogens > 0 ? molecule.Bonds.Where(bond => bond.IsStructural
+                && (bond.StartAtomId == atom.Id || bond.EndAtomId == atom.Id)).ToArray() : [];
+            var prefix = neighbors.Length == 1 && molecule.Atoms.First(candidate => candidate.Id ==
+                (neighbors[0].StartAtomId == atom.Id ? neighbors[0].EndAtomId : neighbors[0].StartAtomId)).Position.X > atom.Position.X + 5;
+            var charge = alias is not null && molecule.CollapsedGroup(atom.Id) is { } group
+                ? molecule.Atoms.Where(member => group.AtomIds.Contains(member.Id)).Sum(member => member.Charge) : atom.Charge;
+            key = new(atom.Element.Symbol, atom.Notation, alias, charge, hydrogens, prefix);
+            if (inFrame) frameKeys[atom.Id] = key;
+        }
+        if (cache.TryGetValue(key, out var label)) return label;
+        // Layout is relative to (0,0), so moving/panning reuses glyphs without caching stale coordinates.
+        if (cache.Count >= MaximumCachedLabels) cache.Clear();
+        label = Build(key);
+        cache[key] = label;
+        return label;
+    }
+
+    private Label Build(LabelKey key)
+    {
+        var center = new Point2D(0, 0);
+        var notation = key.Notation;
+        var alias = key.Alias;
+        var brush = style.ElementBrush(key.Element);
+        var symbol = alias is not null ? SubscriptDigits(alias) : (notation.LabelKind == AtomLabelKind.Element ? key.Element
             : notation.LabelKind == AtomLabelKind.AttachmentPoint ? "*" : SubscriptDigits(notation.QueryLabel));
-        var isotopeSymbol = alias is null && atom.Element.Symbol == "H" && notation.UseIsotopeSymbol && notation.IsotopeMass is 2 or 3;
+        var isotopeSymbol = alias is null && key.Element == "H" && notation.UseIsotopeSymbol && notation.IsotopeMass is 2 or 3;
         if (isotopeSymbol)
             symbol = notation.IsotopeMass == 2 ? "D" : "T";
         var parts = new List<LabelPart>();
-        var main = new TextLayout(symbol, Typeface.Default, 18, brush);
+        var main = new TextLayout(symbol, style.AtomTypeface, style.AtomFontSize, brush);
         var mainPosition = new Point(center.X - main.Width / 2, center.Y - main.Height / 2);
         parts.Add(new(main, mainPosition));
         var bounds = new Rect(mainPosition, new Size(main.Width, main.Height));
         void Add(string text, double size, Point position)
         {
-            var layout = new TextLayout(text, Typeface.Default, size, brush);
+            var layout = new TextLayout(text, style.AtomTypeface, size * style.FontScale, brush);
             parts.Add(new(layout, position));
             bounds = bounds.Union(new Rect(position, new Size(layout.Width, layout.Height)));
         }
         if (notation.IsotopeMass is int mass && !isotopeSymbol && alias is null)
         {
-            var isotope = new TextLayout(mass.ToString(), Typeface.Default, 11, brush);
+            var isotope = new TextLayout(mass.ToString(), style.AtomTypeface, 11 * style.FontScale, brush);
             Add(mass.ToString(), 11, new(mainPosition.X - isotope.Width - 1, mainPosition.Y - 4));
         }
-        if (alias is null && notation.ShowHydrogens && notation.LabelKind == AtomLabelKind.Element && atom.Element.Symbol != "H")
+        if (key.Hydrogens > 0)
         {
-            var count = HydrogenCalculator.Count(molecule, atom);
-            if (count > 0)
-            {
-                var hydrogens = "H" + (count == 1 ? "" : SubscriptDigits(count.ToString()));
-                var layout = new TextLayout(hydrogens, Typeface.Default, 18, brush);
-                var neighbors = molecule.Bonds.Where(bond => bond.IsStructural && (bond.StartAtomId == atom.Id || bond.EndAtomId == atom.Id))
-                    .Select(bond => molecule.Atoms.First(candidate => candidate.Id == (bond.StartAtomId == atom.Id ? bond.EndAtomId : bond.StartAtomId))).ToArray();
-                var prefix = neighbors.Length == 1 && neighbors[0].Position.X > atom.Position.X + 5;
-                Add(hydrogens, 18, new(prefix ? bounds.Left - layout.Width : mainPosition.X + main.Width, mainPosition.Y));
-            }
+            var hydrogens = "H" + (key.Hydrogens == 1 ? "" : SubscriptDigits(key.Hydrogens.ToString()));
+            var layout = new TextLayout(hydrogens, style.AtomTypeface, style.AtomFontSize, brush);
+            Add(hydrogens, 18, new(key.Prefix ? bounds.Left - layout.Width : mainPosition.X + main.Width, mainPosition.Y));
         }
         // A condensed group shows its net charge, not the charge of its attachment atom.
-        var charge = alias is not null && molecule.CollapsedGroup(atom.Id) is { } group
-            ? molecule.Atoms.Where(member => group.AtomIds.Contains(member.Id)).Sum(member => member.Charge)
-            : atom.Charge;
+        var charge = key.Charge;
         if (charge != 0)
         {
             var magnitude = Math.Abs((long)charge);

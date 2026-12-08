@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ChemSketch.Views.Inspectors.AtomInspectorView">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="20" Margin="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="sectionTitle" Text="Thông tin cơ bản" />
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Element" />
+                        <TextBox x:Name="AtomElementInput" Classes="field" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="fieldLabel" Text="Formal charge" />
+                            <NumericUpDown x:Name="AtomChargeInput" Minimum="-16" Maximum="16" FormatString="0" Classes="field" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Classes="fieldLabel" Text="Isotope mass" />
+                            <NumericUpDown x:Name="AtomIsotopeInput" Minimum="0" Maximum="400" FormatString="0" Classes="field" HorizontalAlignment="Stretch" ToolTip.Tip="Nhập số khối isotope; 0 để không ghi isotope." />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="sectionTitle" Text="Hydrogen" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <CheckBox x:Name="AutoHydrogenInput" Content="Tự tính số H" IsChecked="True" Classes="field" HorizontalAlignment="Stretch" />
+                        <TextBlock x:Name="AutomaticHydrogenSummary" Grid.Column="1" Classes="caption" VerticalAlignment="Center" />
+                    </Grid>
+                    <StackPanel x:Name="ManualHydrogenField" Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Số H trên nhãn" />
+                        <NumericUpDown x:Name="AtomHydrogenInput" Minimum="0" Maximum="12" FormatString="0" IsEnabled="False" Classes="field" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <CheckBox x:Name="ShowHydrogenInput" Content="Hiện H trên nhãn" IsChecked="True" Classes="field" HorizontalAlignment="Stretch" />
+                    <CheckBox x:Name="IsotopeSymbolInput" Content="Dùng D/T cho H" IsChecked="True" Classes="field" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="sectionTitle" Text="Electrons" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="fieldLabel" Text="Lone pairs" />
+                            <NumericUpDown x:Name="AtomLonePairInput" Minimum="0" Maximum="8" FormatString="0" Classes="field" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Classes="fieldLabel" Text="Unpaired e⁻" />
+                            <NumericUpDown x:Name="AtomRadicalInput" Minimum="0" Maximum="8" FormatString="0" Classes="field" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Partial charge" />
+                        <ComboBox x:Name="AtomPartialChargeInput" Classes="field" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Không" />
+                            <ComboBoxItem Content="δ+" />
+                            <ComboBoxItem Content="δ−" />
+                        </ComboBox>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="sectionTitle" Text="Nhãn" />
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Nhãn cấu hình" />
+                        <ComboBox x:Name="AtomStereoInput" ToolTip.Tip="Nhãn do bạn đặt; ứng dụng chưa tự tính cấu hình." Classes="field" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Không" />
+                            <ComboBoxItem Content="R" />
+                            <ComboBoxItem Content="S" />
+                            <ComboBoxItem Content="r" />
+                            <ComboBoxItem Content="s" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Loại nhãn" />
+                        <ComboBox x:Name="AtomLabelKindInput" Classes="field" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Element" />
+                            <ComboBoxItem Content="Nhóm biến (R, X…)" />
+                            <ComboBoxItem Content="Điểm nối (*)" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel x:Name="QueryLabelField" Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Tên nhóm biến" />
+                        <TextBox x:Name="AtomQueryInput" PlaceholderText="R, R1, X…" Classes="field" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="1" Classes="inspectorFooter">
+            <Button x:Name="ApplyButton" Classes="command primary" MinWidth="96" Content="Áp dụng" Click="ApplyAtomNotationClick" HorizontalAlignment="Right" />
+        </Border>
+    </Grid>
+</UserControl>

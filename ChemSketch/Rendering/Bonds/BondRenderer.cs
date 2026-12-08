@@ -4,16 +4,23 @@ using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using ChemSketch.Domain.Chemistry;
 using ChemSketch.Domain.Geometry;
+using ChemSketch.Rendering.Styles;
 
 namespace ChemSketch.Rendering.Bonds;
 
 public sealed class BondRenderer
 {
     private readonly IBrush paper;
-    public BondRenderer(IBrush? paper = null) => this.paper = paper ?? Brushes.White;
-    private const double BondLineSpacing = 6;
-    private readonly Pen bondPen = new(new SolidColorBrush(Color.Parse("#27343E")), 3);
-    private readonly Pen selectedBondPen = new(new SolidColorBrush(Color.Parse("#4C9AFF")), 3);
+    private readonly DrawingStyle style;
+    private readonly Pen bondPen;
+    private readonly Pen selectedBondPen;
+    public BondRenderer(IBrush? paper = null, DrawingStyle? style = null)
+    {
+        this.paper = paper ?? Brushes.White;
+        this.style = style ?? DrawingStyle.Default;
+        bondPen = new(this.style.Ink, this.style.BondThickness);
+        selectedBondPen = new(new SolidColorBrush(Color.Parse("#4C9AFF")), this.style.BondThickness);
+    }
     public void Draw(
         DrawingContext context,
         Point2D start,
@@ -41,7 +48,7 @@ public sealed class BondRenderer
         {
             if (directionReversed)
                 (start, end) = (end, start);
-            var kindPen = kind == BondKind.Coordinate ? pen : new Pen(pen.Brush, 2) { DashStyle = kind == BondKind.Hydrogen ? DashStyle.Dot : DashStyle.Dash };
+            var kindPen = kind == BondKind.Coordinate ? pen : new Pen(pen.Brush, this.style.ArrowThickness) { DashStyle = kind == BondKind.Hydrogen ? DashStyle.Dot : DashStyle.Dash };
             context.DrawLine(kindPen, new Point(start.X, start.Y), new Point(end.X, end.Y));
             if (kind == BondKind.Coordinate)
             {
@@ -63,17 +70,17 @@ public sealed class BondRenderer
         {
             context.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
             var sign = deltaX * (center.Y - start.Y) - deltaY * (center.X - start.X) >= 0 ? 1 : -1;
-            var ox = -deltaY / length * BondLineSpacing * sign;
-            var oy = deltaX / length * BondLineSpacing * sign;
+            var ox = -deltaY / length * this.style.BondSpacing * sign;
+            var oy = deltaX / length * this.style.BondSpacing * sign;
             context.DrawLine(pen, new Point(start.X + deltaX / length * 7 + ox, start.Y + deltaY / length * 7 + oy),
                 new Point(end.X - deltaX / length * 7 + ox, end.Y - deltaY / length * 7 + oy));
             return;
         }
         if (order == BondOrder.Aromatic && !aromaticCircle)
         {
-            context.DrawLine(new Pen(pen.Brush, 2) { DashStyle = DashStyle.Dash },
-                new Point(start.X - deltaY / length * 5, start.Y + deltaX / length * 5),
-                new Point(end.X - deltaY / length * 5, end.Y + deltaX / length * 5));
+            context.DrawLine(new Pen(pen.Brush, this.style.ArrowThickness) { DashStyle = DashStyle.Dash },
+                new Point(start.X - deltaY / length * this.style.BondSpacing, start.Y + deltaX / length * this.style.BondSpacing),
+                new Point(end.X - deltaY / length * this.style.BondSpacing, end.Y + deltaX / length * this.style.BondSpacing));
         }
 
         var lineCount = order switch
@@ -87,7 +94,7 @@ public sealed class BondRenderer
         var centerLine = (lineCount - 1) / 2d;
         for (var lineIndex = 0; lineIndex < lineCount; lineIndex++)
         {
-            var distance = (lineIndex - centerLine) * BondLineSpacing;
+            var distance = (lineIndex - centerLine) * this.style.BondSpacing;
             var offsetX = -deltaY / length * distance;
             var offsetY = deltaX / length * distance;
             context.DrawLine(
@@ -97,7 +104,7 @@ public sealed class BondRenderer
         }
     }
 
-    private static void DrawStereo(DrawingContext context, Point2D start, Point2D end, BondStyle style, Pen pen)
+    private void DrawStereo(DrawingContext context, Point2D start, Point2D end, BondStyle style, Pen pen)
     {
         var dx = end.X - start.X;
         var dy = end.Y - start.Y;
@@ -109,8 +116,8 @@ public sealed class BondRenderer
         if (style is BondStyle.Dashed or BondStyle.Dotted or BondStyle.Bold)
         {
             if (style == BondStyle.Bold)
-                context.DrawLine(new Pen(Brushes.White, 10), new Point(start.X, start.Y), new Point(end.X, end.Y));
-            var styledPen = new Pen(pen.Brush, style == BondStyle.Bold ? 6 : 2);
+                context.DrawLine(new Pen(paper, this.style.BondThickness * 2 + 4), new Point(start.X, start.Y), new Point(end.X, end.Y));
+            var styledPen = new Pen(pen.Brush, style == BondStyle.Bold ? this.style.BondThickness * 2 : this.style.ArrowThickness);
             if (style != BondStyle.Bold)
                 styledPen.DashStyle = style == BondStyle.Dotted ? DashStyle.Dot : DashStyle.Dash;
             context.DrawLine(styledPen, new Point(start.X, start.Y), new Point(end.X, end.Y));
@@ -121,8 +128,8 @@ public sealed class BondRenderer
             for (var index = 1; index <= 7; index++)
             {
                 var t = index / 8d;
-                var width = 7 * t;
-                context.DrawLine(new Pen(pen.Brush, 2), new Point(start.X + dx * t - nx * width, start.Y + dy * t - ny * width),
+                var width = this.style.WedgeHalfWidth * t;
+                context.DrawLine(new Pen(pen.Brush, this.style.ArrowThickness), new Point(start.X + dx * t - nx * width, start.Y + dy * t - ny * width),
                     new Point(start.X + dx * t + nx * width, start.Y + dy * t + ny * width));
             }
             return;
@@ -133,8 +140,8 @@ public sealed class BondRenderer
             path.BeginFigure(new Point(start.X, start.Y), style == BondStyle.SolidWedge);
             if (style == BondStyle.SolidWedge)
             {
-                path.LineTo(new Point(end.X + nx * 7, end.Y + ny * 7));
-                path.LineTo(new Point(end.X - nx * 7, end.Y - ny * 7));
+                path.LineTo(new Point(end.X + nx * this.style.WedgeHalfWidth, end.Y + ny * this.style.WedgeHalfWidth));
+                path.LineTo(new Point(end.X - nx * this.style.WedgeHalfWidth, end.Y - ny * this.style.WedgeHalfWidth));
             }
             else
             for (var index = 1; index <= 48; index++)
@@ -146,7 +153,7 @@ public sealed class BondRenderer
             path.EndFigure(style == BondStyle.SolidWedge);
         }
         context.DrawGeometry(style == BondStyle.SolidWedge ? pen.Brush : null,
-            style == BondStyle.SolidWedge ? null : new Pen(pen.Brush, 2), shape);
+            style == BondStyle.SolidWedge ? null : new Pen(pen.Brush, this.style.ArrowThickness), shape);
     }
 
 
@@ -154,7 +161,7 @@ public sealed class BondRenderer
     {
         if (label.Length == 0)
             return;
-        var text = new TextLayout("(" + label + ")", Typeface.Default, 12, brush);
+        var text = new TextLayout("(" + label + ")", style.AtomTypeface, style.SmallFontSize, brush);
         var position = new Point((start.X + end.X) / 2 - text.Width / 2, (start.Y + end.Y) / 2 - text.Height - 8);
         context.FillRectangle(paper, new Rect(position, new Size(text.Width, text.Height)));
         text.Draw(context, position);

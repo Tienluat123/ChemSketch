@@ -72,7 +72,7 @@ public partial class MainWindow
 
         viewModel.SelectGroupTool(kind);
         GroupLibraryFlyout.Hide();
-        UpdateView();
+
         Canvas.Focus();
     }
 

@@ -7,6 +7,7 @@ using Avalonia.Media;
 using ChemSketch.Domain.Chemistry;
 using ChemSketch.Domain.Documents;
 using ChemSketch.Domain.Geometry;
+using ChemSketch.Rendering.Styles;
 
 namespace ChemSketch.Rendering;
 
@@ -16,19 +17,22 @@ public sealed class MoleculeRenderer
     private readonly AtomLabelRenderer labelRenderer;
     private readonly Bonds.BondRenderer bondRenderer;
     private readonly Groups.BracketRenderer bracketRenderer;
-    public MoleculeRenderer(IBrush? paper = null)
+    public MoleculeRenderer(IBrush? paper = null, DrawingStyle? style = null)
     {
-        labelRenderer = new(paper);
-        bondRenderer = new(paper);
-        bracketRenderer = new(paper);
+        style ??= DrawingStyle.Default;
+        labelRenderer = new(paper, style);
+        bondRenderer = new(paper, style);
+        bracketRenderer = new(paper, style);
+        bondPen = new(style.Ink, style.BondThickness);
+        defaultAtomBrush = style.Ink;
     }
     private const double CarbonMarkerRadius = 3;
     private const double HighlightRadius = 24;
-    private readonly Pen bondPen = new(new SolidColorBrush(Color.Parse("#27343E")), 3);
+    private readonly Pen bondPen;
     private readonly Pen selectedAtomPen = new(new SolidColorBrush(Color.Parse("#4C9AFF")), 2);
     private readonly Pen pendingBondPen = new(new SolidColorBrush(Color.Parse("#E1A74D")), 2);
     private readonly Pen hoverPen = new(new SolidColorBrush(Color.Parse("#38A3D1")), 1.5);
-    private readonly IBrush defaultAtomBrush = new SolidColorBrush(Color.Parse("#344653"));
+    private readonly IBrush defaultAtomBrush;
 
     public void Render(
         DrawingContext context,
@@ -43,10 +47,12 @@ public sealed class MoleculeRenderer
     {
         foreach (var molecule in document.Molecules)
         {
-            var atomsById = molecule.Atoms.ToDictionary(atom => atom.Id);
-            var positionsById = molecule.Atoms.ToDictionary(atom => atom.Id, getPosition);
+            var index = new MoleculeRenderIndex(molecule, getPosition);
+            var atomsById = index.Atoms;
+            var positionsById = index.Positions;
+            var hidden = index.Hidden;
             var connectedAtomIds = new HashSet<Guid>();
-            var hidden = molecule.Atoms.Where(atom => !molecule.IsAtomVisible(atom.Id)).Select(atom => atom.Id).ToHashSet();
+            labelRenderer.BeginMolecule(molecule);
             foreach (var bond in molecule.Bonds.OrderBy(bond => bond.Style == BondStyle.Bold ? 1 : 0))
             {
                 if (hidden.Contains(bond.StartAtomId) || hidden.Contains(bond.EndAtomId) || molecule.NewmanAxis(bond) is not null)
@@ -56,18 +62,17 @@ public sealed class MoleculeRenderer
                 {
                     connectedAtomIds.Add(bond.StartAtomId);
                     connectedAtomIds.Add(bond.EndAtomId);
-                    var ring = molecule.Rings.FirstOrDefault(ring => HasEdge(ring, bond));
-                    Point2D? ringCenter = ring is null ? null : new Point2D(
-                        ring.AtomIds.Average(id => positionsById[id].X), ring.AtomIds.Average(id => positionsById[id].Y));
-                    var circle = molecule.Rings.Any(candidate => HasEdge(candidate, bond) && IsCircleRing(molecule, candidate));
+                    var edge = index.RingFor(bond);
+                    var ringCenter = edge?.Center;
+                    var circle = edge?.HasAromaticCircle ?? false;
                     bondRenderer.Draw(context, start, end, bond.Order, bond.Id == selectedBondId || bond.Id == hoveredBondId,
-                        Math.Max(NewmanInset(molecule, bond.StartAtomId), labelRenderer.Inset(atomsById[bond.StartAtomId], molecule, start, end, molecule.CollapsedGroup(bond.StartAtomId)?.Alias)),
-                        Math.Max(NewmanInset(molecule, bond.EndAtomId), labelRenderer.Inset(atomsById[bond.EndAtomId], molecule, end, start, molecule.CollapsedGroup(bond.EndAtomId)?.Alias)),
+                        Math.Max((index.NewmanBackAtoms.Contains(bond.StartAtomId) ? 22 : 0), labelRenderer.Inset(atomsById[bond.StartAtomId], molecule, start, end, molecule.CollapsedGroup(bond.StartAtomId)?.Alias)),
+                        Math.Max((index.NewmanBackAtoms.Contains(bond.EndAtomId) ? 22 : 0), labelRenderer.Inset(atomsById[bond.EndAtomId], molecule, end, start, molecule.CollapsedGroup(bond.EndAtomId)?.Alias)),
                         bond.Style, bond.StereoReversed, ringCenter, circle, bond.Kind, bond.DirectionReversed, BondLabel(molecule, bond));
                 }
             }
 
-            foreach (var ring in molecule.Rings.Where(ring => IsCircleRing(molecule, ring) && ring.AtomIds.All(id => !hidden.Contains(id))))
+            foreach (var ring in index.CircleRings.Where(ring => ring.AtomIds.All(id => !hidden.Contains(id))))
             {
                 var vertices = ring.AtomIds.Select(id => positionsById[id]).ToArray();
                 var center = new Point(vertices.Average(position => position.X), vertices.Average(position => position.Y));
@@ -135,8 +140,7 @@ public sealed class MoleculeRenderer
             DrawAtom(context, sharedAtoms[index], molecule, positions[index], true, sharedAtoms.Count == 1, false);
     }
 
-    private static double NewmanInset(Molecule molecule, Guid atomId) => molecule.Projections.Any(item => item.Kind is ProjectionKind.NewmanEclipsed or ProjectionKind.NewmanStaggered && item.AtomIds[1] == atomId) ? 22 : 0;
-    private static string BondLabel(Molecule molecule, Bond bond)
+    internal static string BondLabel(Molecule molecule, Bond bond)
     {
         var attachment = molecule.Substituents.FirstOrDefault(item => item.BondId == bond.Id);
         if (attachment is null)
@@ -146,13 +150,6 @@ public sealed class MoleculeRenderer
         var role = ChairGeometry.AxialFace(ring.Template, index) == attachment.Face ? "ax" : "eq";
         return role + (attachment.Face == RingFace.Up ? " ↑" : " ↓");
     }
-
-    private static bool HasEdge(Ring ring, Bond bond) => Enumerable.Range(0, ring.AtomIds.Count).Any(index =>
-        ring.AtomIds[index] == bond.StartAtomId && ring.AtomIds[(index + 1) % ring.AtomIds.Count] == bond.EndAtomId
-        || ring.AtomIds[index] == bond.EndAtomId && ring.AtomIds[(index + 1) % ring.AtomIds.Count] == bond.StartAtomId);
-
-    private static bool IsCircleRing(Molecule molecule, Ring ring) => ring.Template == RingTemplate.Aromatic
-        && molecule.Bonds.Count(bond => HasEdge(ring, bond) && bond.Order == BondOrder.Aromatic && bond.Style == BondStyle.Plain) == ring.AtomIds.Count;
 
     private static double DistanceToLine(Point point, Point2D start, Point2D end)
     {

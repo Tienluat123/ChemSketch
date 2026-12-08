@@ -10,13 +10,16 @@ public sealed partial class MainWindowViewModel
 {
     public Atom? SelectedAtom => SelectedAtomIds.Count == 1 && SelectedAtomId is Guid id ? FindAtom(id) : null;
     public Bond? SelectedBond => SelectedBondId is Guid id ? FindBond(id) : null;
+    private BondKind selectedBondKind;
     public BondKind SelectedBondKind
     {
-        get; private set;
+        get => selectedBondKind;
+        private set => SetProperty(ref selectedBondKind, value);
     }
 
     public void SetAtomNotation(Element element, int charge, AtomNotation notation)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedAtom is not { } atom)
             return;
         if (atom.Element == element && atom.Charge == charge && atom.Notation == notation)
@@ -26,6 +29,7 @@ public sealed partial class MainWindowViewModel
 
     public void SetBondNotation(BondKind kind, string label, bool reversed)
     {
+        using var stateChange = DeferStateNotifications();
         if (SelectedBond is not { } bond)
             return;
         if (bond.Kind == kind && bond.StereoLabel == label && bond.DirectionReversed == reversed)
@@ -39,6 +43,7 @@ public sealed partial class MainWindowViewModel
 
     public void SelectBondKind(BondKind kind)
     {
+        using var stateChange = DeferStateNotifications();
         if (!Enum.IsDefined(kind))
             return;
         if (SelectedBond is { } bond)

@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Controls;
 using ChemSketch.Domain.Chemistry;
 using ChemSketch.Domain.Geometry;
@@ -93,4 +94,19 @@ public static class ChemistryHelp
         ProjectionKind.Sawhorse => "Hình chiếu nghiêng dọc liên kết C–C, cho thấy các nhánh ở cả hai carbon. R1–R6 là nhóm thế bạn cần thay.",
         _ => "Hình chiếu Haworth của vòng có oxygen. Đây là khung vòng; bạn bổ sung nhóm thế và hướng của chúng cho chất cần vẽ."
     }, () => ChemistryHelpExamples.Document(ProjectionFactory.Create(kind, default)));
+    public static void AttachPicker(ComboBox picker, Func<int, ChemistryHelpContent> getHelp)
+    {
+        for (var index = 0; index < picker.Items.Count; index++)
+        {
+            if (picker.Items[index] is Control item)
+                Attach(item, getHelp(index));
+        }
+        void UpdateHelp()
+        {
+            if (picker.SelectedIndex >= 0 && picker.SelectedIndex < picker.Items.Count)
+                Attach(picker, getHelp(picker.SelectedIndex));
+        }
+        picker.SelectionChanged += (_, _) => UpdateHelp();
+        UpdateHelp();
+    }
 }

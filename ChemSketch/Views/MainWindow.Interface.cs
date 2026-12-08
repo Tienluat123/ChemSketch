@@ -34,8 +34,6 @@ public partial class MainWindow
                 ToolTip.SetTip(StatusLabel, StatusLabel.Text);
             }
         };
-        AutoHydrogenInput.IsCheckedChanged += (_, _) => UpdateFieldVisibility();
-        AtomLabelKindInput.SelectionChanged += (_, _) => UpdateFieldVisibility();
         SizeChanged += (_, _) => QueueSelectionVisibility();
         Canvas.AddHandler(PointerReleasedEvent, (_, _) =>
         {
@@ -44,13 +42,6 @@ public partial class MainWindow
                 QueueSelectionVisibility();
             }
         }, RoutingStrategies.Bubble, handledEventsToo: true);
-    }
-
-    private void UpdateFieldVisibility()
-    {
-        ManualHydrogenField.IsVisible = AutoHydrogenInput.IsChecked != true;
-        AutomaticHydrogenSummary.IsVisible = AutoHydrogenInput.IsChecked == true;
-        QueryLabelField.IsVisible = AtomLabelKindInput.SelectedIndex == (int)AtomLabelKind.Query;
     }
 
     private void UpdateInterfaceView()
@@ -62,8 +53,6 @@ public partial class MainWindow
         {
             InspectorTitleLabel.Text = "Thuộc tính Atom";
             InspectorDescriptionLabel.Text = $"{atom.Element.Symbol} / số hiệu nguyên tử {atom.Element.AtomicNumber}";
-            var molecule = viewModel.Session.Document.Molecules.First(candidate => candidate.ContainsAtom(atom.Id));
-            AutomaticHydrogenSummary.Text = $"{HydrogenCalculator.Count(molecule, atom)} H";
         }
         else if (bond is not null)
         {
@@ -75,8 +64,6 @@ public partial class MainWindow
             InspectorTitleLabel.Text = item.Kind == DiagramItemKind.Text ? "Văn bản" : item.IsElectronFlow ? "Mũi tên cơ chế" : "Mũi tên phản ứng";
             InspectorDescriptionLabel.Text = item.Kind == DiagramItemKind.Text ? "Sửa chú thích đang chọn" : item.IsElectronFlow ? "Biểu diễn chuyển electron" : "Reagents và điều kiện phản ứng";
         }
-        BondDirectionInput.IsVisible = bond?.Kind == BondKind.Coordinate;
-        UpdateFieldVisibility();
         var visible = AtomEditorPanel.IsVisible || BondEditorPanel.IsVisible || DiagramEditorPanel.IsVisible;
         InspectorDock.IsVisible = visible;
         var subjectId = atom?.Id ?? bond?.Id ?? item?.Id;

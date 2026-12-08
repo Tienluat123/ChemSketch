@@ -16,7 +16,7 @@ public partial class MainWindow
     private async void LookupStructureClick(object? sender, RoutedEventArgs args)
     {
         Canvas.CancelInteraction();
-        var result = await new StructureLookupDialog(structureResolver, history: lookupHistory).ShowDialog<ResolvedStructure?>(this);
+        var result = await new StructureLookupDialog(structureResolver, history: lookupHistory, appearance: viewModel.DrawingAppearance).ShowDialog<ResolvedStructure?>(this);
         if (result is null)
             return;
         try
@@ -24,13 +24,13 @@ public partial class MainWindow
             var command = new PasteFragmentCommand(result.Molecule, Canvas.ViewCenter);
             viewModel.Session.Execute(command);
             viewModel.SelectAtoms(command.CreatedAtomIds);
-            UpdateView();
+
             Canvas.FitToDrawing();
-            StatusLabel.Text = $"Đã thêm {result.Formula} từ PubChem CID {result.Cid}. Ctrl/Cmd+Z để hoàn tác.";
+            viewModel.ReportStatus($"Đã thêm {result.Formula} từ PubChem CID {result.Cid}. Ctrl/Cmd+Z để hoàn tác.");
         }
-        catch (Exception error) { StatusLabel.Text = "Không thêm được cấu trúc: " + error.Message; return; }
+        catch (Exception error) { viewModel.ReportStatus("Không thêm được cấu trúc: " + error.Message); return; }
         try { await lookupHistory.RememberAsync(result); }
-        catch (Exception) { StatusLabel.Text = $"Đã thêm {result.Formula}; chưa ghi được lịch sử tra cứu trên máy."; }
+        catch (Exception) { viewModel.ReportStatus($"Đã thêm {result.Formula}; chưa ghi được lịch sử tra cứu trên máy."); }
     }
     private void UpdateOriginView()
     {

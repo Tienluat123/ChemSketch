@@ -9,13 +9,13 @@ using ChemSketch.Domain.Documents;
 using ChemSketch.Domain.Geometry;
 using ChemSketch.Input;
 using ChemSketch.Rendering;
+using ChemSketch.Rendering.Styles;
 
 namespace ChemSketch.Controls;
 
 public sealed partial class MoleculeCanvas : Control
 {
     private const double DragThreshold = 3;
-    private const double ScrollPanDistance = 50;
     public static readonly StyledProperty<IBrush> PaperBrushProperty = AvaloniaProperty.Register<MoleculeCanvas, IBrush>(nameof(PaperBrush), Brushes.White);
     public static readonly StyledProperty<IBrush> GridBrushProperty = AvaloniaProperty.Register<MoleculeCanvas, IBrush>(nameof(GridBrush), Brushes.LightGray);
 
@@ -26,10 +26,9 @@ public sealed partial class MoleculeCanvas : Control
 
     public IBrush PaperBrush { get => GetValue(PaperBrushProperty); set => SetValue(PaperBrushProperty, value); }
     public IBrush GridBrush { get => GetValue(GridBrushProperty); set => SetValue(GridBrushProperty, value); }
-    private readonly MoleculeRenderer renderer = new();
+    private MoleculeRenderer renderer = new();
     private readonly CanvasViewport viewport = new();
-    private IPointer? panPointer;
-    private Point lastPanPointerPosition;
+    private readonly CanvasNavigationController navigation;
     private Point? pointerPosition;
     private int ringSize = RingGeometry.DefaultSize;
     private ChemicalDocument? document;
@@ -40,6 +39,7 @@ public sealed partial class MoleculeCanvas : Control
     private Point2D dragStartAtomPosition;
     private Point2D? dragPreviewPosition;
     private bool selectFragmentOnDrag;
+    private System.Collections.Generic.IReadOnlySet<Guid>? renderedCoupledAtoms;
     private Guid? selectedAtomId;
 
     public ChemicalDocument? Document
@@ -128,10 +128,7 @@ public sealed partial class MoleculeCanvas : Control
             return new(point.X, point.Y);
         }
     }
-    public bool IsPanMode
-    {
-        get; private set;
-    }
+    public bool IsPanMode => navigation.IsPanMode;
     public event EventHandler? ZoomChanged;
     public event EventHandler<Point2D>? AtomPlacementRequested;
     public event EventHandler<(Guid AtomId, bool KeepTool)>? AtomReplacementRequested;
@@ -143,6 +140,8 @@ public sealed partial class MoleculeCanvas : Control
 
     public MoleculeCanvas()
     {
+        navigation = new(this, viewport, () => draggingAtomId is not null || editingPointer is not null,
+            () => ZoomChanged?.Invoke(this, EventArgs.Empty));
         Focusable = true;
         Cursor = new Cursor(StandardCursorType.Arrow);
         PointerPressed += HandlePointerPressed;
@@ -155,12 +154,15 @@ public sealed partial class MoleculeCanvas : Control
         var canvasBounds = new Rect(Bounds.Size);
         using var clip = context.PushClip(canvasBounds);
         context.FillRectangle(PaperBrush, canvasBounds);
-        DrawGrid(context);
+        if (Appearance.ShowGrid)
+            DrawGrid(context);
 
         using (context.PushTransform(viewport.Transform))
         {
             if (Document is not null)
             {
+                renderedCoupledAtoms = draggingAtomId is Guid anchor && dragPreviewPosition is not null
+                    ? Document.Molecules.FirstOrDefault(molecule => molecule.ContainsAtom(anchor))?.CoupledAtoms(anchor).ToHashSet() : null;
                 var hover = GetHoverTarget();
                 renderer.Render(context, Document, GetRenderedPosition, SelectedAtomId, SelectedBondId,
                     PendingBondStartAtomId, hover.AtomId, hover.BondId, SelectedAtomIds);
@@ -189,7 +191,7 @@ public sealed partial class MoleculeCanvas : Control
         EndPanMode();
     }
 
-    public bool IsInteracting => draggingAtomId is not null || editingPointer is not null || panPointer is not null;
+    public bool IsInteracting => draggingAtomId is not null || editingPointer is not null || navigation.IsPanning;
 
     // Inspector resizing changes the visible area, so reveal the selected point without editing data.
     public void EnsureDocumentPointVisible(Point2D position)
@@ -219,7 +221,7 @@ public sealed partial class MoleculeCanvas : Control
 
     public void FitToDrawing()
     {
-        if (Document is null || ChemSketch.Rendering.Documents.DocumentDrawingBounds.Measure(Document) is not Rect bounds)
+        if (Document is null || ChemSketch.Rendering.Documents.DocumentDrawingBounds.Measure(Document, Appearance) is not Rect bounds)
             return;
         CancelInteraction();
         viewport.Fit(bounds, Bounds.Size);
@@ -237,15 +239,14 @@ public sealed partial class MoleculeCanvas : Control
         Focus();
         CancelDrag();
         CancelEditing();
-        IsPanMode = true;
+        navigation.BeginMode();
         UpdateCursor();
         InvalidateVisual();
     }
 
     public void EndPanMode()
     {
-        IsPanMode = false;
-        CancelPan();
+        navigation.EndMode();
         UpdateCursor();
         InvalidateVisual();
     }
@@ -261,44 +262,15 @@ public sealed partial class MoleculeCanvas : Control
     {
         base.OnPointerWheelChanged(e);
         UpdatePointerPosition(e.GetPosition(this));
-        if (e.Delta.X == 0 && e.Delta.Y == 0)
-        {
-            return;
-        }
-
-        if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != KeyModifiers.None)
-        {
-            if (e.Delta.Y != 0)
-            {
-                ZoomAt(e.GetPosition(this), Math.Pow(1.1, e.Delta.Y));
-            }
-        }
-        else if (draggingAtomId is null && panPointer is null && editingPointer is null)
-        {
-            // Wheel deltas use scroll units; convert both axes to screen distance.
-            viewport.PanBy(e.Delta * ScrollPanDistance);
-            InvalidateVisual();
-        }
-
-        e.Handled = true;
+        navigation.Wheel(e);
     }
 
     private void HandleTouchPadMagnify(object? sender, PointerDeltaEventArgs args)
     {
         // Native trackpad magnification is an incremental change: 0.1 means 10% larger.
-        ZoomAt(args.GetPosition(this), 1 + args.Delta.Y);
+        UpdatePointerPosition(args.GetPosition(this));
+        navigation.ZoomAt(args.GetPosition(this), 1 + args.Delta.Y);
         args.Handled = true;
-    }
-
-    private void ZoomAt(Point screenAnchor, double zoomFactor)
-    {
-        UpdatePointerPosition(screenAnchor);
-        // Keep the viewport stable until the current drag finishes.
-        if (draggingAtomId is null && panPointer is null && editingPointer is null && viewport.ZoomAt(screenAnchor, zoomFactor))
-        {
-            InvalidateVisual();
-            ZoomChanged?.Invoke(this, EventArgs.Empty);
-        }
     }
 
     private void HandlePointerPressed(object? sender, PointerPressedEventArgs args)
@@ -311,19 +283,7 @@ public sealed partial class MoleculeCanvas : Control
         Focus();
         var screenPoint = args.GetPosition(this);
         UpdatePointerPosition(screenPoint);
-        if (IsPanMode)
-        {
-            if (args.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            {
-                CancelPan();
-                panPointer = args.Pointer;
-                lastPanPointerPosition = screenPoint;
-                args.Pointer.Capture(this);
-            }
-
-            args.Handled = true;
-            return;
-        }
+        if (navigation.BeginPan(args)) return;
 
         var point = viewport.ToDocument(screenPoint);
         if (HandleTemplatePlacement(args, point))
@@ -375,7 +335,7 @@ public sealed partial class MoleculeCanvas : Control
                         BeginAtomDrag(args, anchor, selectWholeFragment: !selectionContainsBond && args.ClickCount < 2);
                     }
                 }
-                else if (Document?.DiagramItems.LastOrDefault(item => DiagramRenderer.Hit(item, point, Document)) is { } item)
+                else if (Document?.DiagramItems.LastOrDefault(item => DiagramRenderer.Hit(item, point, Document, Appearance)) is { } item)
                 {
                     DiagramSelectionRequested?.Invoke(this, item.Id);
                     BeginDiagramMove(args, point, item);
@@ -463,18 +423,7 @@ public sealed partial class MoleculeCanvas : Control
     {
         base.OnPointerMoved(e);
         UpdatePointerPosition(e.GetPosition(this));
-        if (panPointer is not null && e.Pointer == panPointer)
-        {
-            if (e.Pointer.Captured != this || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            {
-                CancelPan();
-                return;
-            }
-
-            UpdatePan(e.GetPosition(this));
-            e.Handled = true;
-            return;
-        }
+        if (navigation.MovePan(e)) return;
 
         if (HandleEditingMove(e))
             return;
@@ -498,13 +447,7 @@ public sealed partial class MoleculeCanvas : Control
     {
         base.OnPointerReleased(e);
         UpdatePointerPosition(e.GetPosition(this));
-        if (panPointer is not null && e.Pointer == panPointer && e.InitialPressMouseButton == MouseButton.Left)
-        {
-            UpdatePan(e.GetPosition(this));
-            CancelPan();
-            e.Handled = true;
-            return;
-        }
+        if (navigation.ReleasePan(e)) return;
 
         if (HandleEditingRelease(e))
             return;
@@ -534,10 +477,7 @@ public sealed partial class MoleculeCanvas : Control
         base.OnPointerCaptureLost(e);
         if (e.Pointer == editingPointer)
             CancelEditing();
-        if (e.Pointer == panPointer)
-        {
-            CancelPan();
-        }
+        navigation.CaptureLost(e.Pointer);
 
         if (e.Pointer == dragPointer)
         {
@@ -564,22 +504,7 @@ public sealed partial class MoleculeCanvas : Control
         InvalidateVisual();
     }
 
-    private void UpdatePan(Point screenPoint)
-    {
-        viewport.PanBy(screenPoint - lastPanPointerPosition);
-        lastPanPointerPosition = screenPoint;
-        InvalidateVisual();
-    }
-
-    private void CancelPan()
-    {
-        var pointer = panPointer;
-        panPointer = null;
-        if (pointer?.Captured == this)
-        {
-            pointer.Capture(null);
-        }
-    }
+    private void CancelPan() => navigation.CancelPan();
 
     private void UpdateCursor()
     {
@@ -622,6 +547,7 @@ public sealed partial class MoleculeCanvas : Control
         dragPointer = null;
         dragPreviewPosition = null;
         selectFragmentOnDrag = false;
+        renderedCoupledAtoms = null;
         if (pointer?.Captured == this)
         {
             pointer.Capture(null);
@@ -632,8 +558,7 @@ public sealed partial class MoleculeCanvas : Control
 
     private Point2D GetRenderedPosition(Atom atom)
     {
-        var coupled = draggingAtomId is Guid id ? Document?.Molecules.FirstOrDefault(molecule => molecule.ContainsAtom(id))?.CoupledAtoms(id) : null;
-        if (dragPreviewPosition is Point2D preview && (atom.Id == draggingAtomId || coupled?.Contains(atom.Id) == true || SelectedAtomIds.Count > 1 && SelectedAtomIds.Contains(atom.Id)))
+        if (dragPreviewPosition is Point2D preview && (atom.Id == draggingAtomId || renderedCoupledAtoms?.Contains(atom.Id) == true || SelectedAtomIds.Count > 1 && SelectedAtomIds.Contains(atom.Id)))
             return new Point2D(atom.Position.X + preview.X - dragStartAtomPosition.X, atom.Position.Y + preview.Y - dragStartAtomPosition.Y);
         return atom.Position;
     }

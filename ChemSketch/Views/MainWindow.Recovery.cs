@@ -31,9 +31,9 @@ public partial class MainWindow
                     if (choice == 1 && !viewModel.Session.IsDirty)
                     {
                         viewModel.OpenDocument(entry.Document, entry.OriginalPath, recovered: true);
-                        UpdateView();
+
                         Canvas.FitToDrawing();
-                        StatusLabel.Text = "Đã khôi phục bản nháp. Hãy lưu khi hoàn tất.";
+                        viewModel.ReportStatus("Đã khôi phục bản nháp. Hãy lưu khi hoàn tất.");
                     }
                     else if (choice == 2)
                         await recoveryStore.RemoveAsync(entry.Document.Id);
@@ -41,7 +41,7 @@ public partial class MainWindow
             }
             catch (Exception error)
             {
-                StatusLabel.Text = "Không đọc được bản khôi phục: " + error.Message;
+                viewModel.ReportStatus("Không đọc được bản khôi phục: " + error.Message);
             }
             recoveryTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
             recoveryTimer.Tick += async (_, _) => await WriteRecoveryAsync();
@@ -104,7 +104,7 @@ public partial class MainWindow
         if (closingConfirmed)
             return;
         args.Cancel = true;
-        if (confirmingClose || isFileOperationInProgress || viewModel.IsSaving || viewModel.IsOpening)
+        if (confirmingClose || viewModel.IsFileOperationInProgress || viewModel.IsSaving || viewModel.IsOpening)
             return;
         confirmingClose = true;
         try
@@ -116,7 +116,7 @@ public partial class MainWindow
             closingConfirmed = true;
             Close();
         }
-        catch (Exception error) { suppressRecovery = false; StatusLabel.Text = "Chưa đóng bản vẽ: " + error.Message; }
+        catch (Exception error) { suppressRecovery = false; viewModel.ReportStatus("Chưa đóng bản vẽ: " + error.Message); }
         finally { confirmingClose = false; }
     }
 }
