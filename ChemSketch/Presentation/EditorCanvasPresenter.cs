@@ -18,6 +18,7 @@ internal sealed class EditorCanvasPresenter
     {
         canvas.Document = viewModel.Session.Document;
         canvas.Appearance = viewModel.DrawingAppearance;
+        canvas.PlacementElement = viewModel.SelectedElement;
         canvas.Tool = viewModel.SelectedTool;
         canvas.RingSize = viewModel.SelectedRingSize;
         canvas.SelectedAtomId = viewModel.SelectedAtomId;
@@ -33,6 +34,6 @@ internal sealed class EditorCanvasPresenter
         canvas.ReactionKind = viewModel.SelectedDiagramKind;
         canvas.FunctionalGroup = viewModel.SelectedFunctionalGroup;
         canvas.ProjectionKind = viewModel.SelectedProjection;
-        canvas.InvalidateVisual();
+        canvas.RefreshInteractionFeedback();
     }
 }

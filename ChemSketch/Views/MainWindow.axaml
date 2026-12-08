@@ -269,7 +269,19 @@
                     </WrapPanel>
                 </Border>
                 <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
-                    <controls:MoleculeCanvas x:Name="Canvas" PaperBrush="{DynamicResource Brush.Canvas}" GridBrush="{DynamicResource Brush.Grid}" />
+                    <Grid>
+                        <controls:MoleculeCanvas x:Name="Canvas" PaperBrush="{DynamicResource Brush.Canvas}" GridBrush="{DynamicResource Brush.Grid}" FeedbackBrush="{DynamicResource Brush.Accent}" />
+                        <Border x:Name="StatusNoticeBorder" IsVisible="{Binding HasStatusMessage}" VerticalAlignment="Top" Margin="12" Background="{DynamicResource Brush.Chrome}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="1" CornerRadius="{StaticResource Radius.Control}" Padding="12,8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <ScrollViewer MaxHeight="{StaticResource Size.NoticeMaxHeight}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" VerticalAlignment="Center">
+                                    <TextBlock x:Name="StatusNoticeText" Text="{Binding StatusMessage}" TextWrapping="Wrap" Classes="caption" />
+                                </ScrollViewer>
+                                <Button Grid.Column="1" Classes="command icon" Margin="8,0,0,0" VerticalAlignment="Top" Click="DismissStatusClick" AutomationProperties.Name="Đóng thông báo" ToolTip.Tip="Đóng thông báo">
+                                    <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Close}" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Grid>
                     <Border x:Name="InspectorDock" Grid.Column="1" IsVisible="False" Width="{StaticResource Size.Inspector}" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="1,0,0,0">
                         <Grid RowDefinitions="Auto,*">
                             <Border Height="{StaticResource Size.InspectorHeader}" Background="{DynamicResource Brush.Chrome}" Padding="16,8" BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="0,0,0,1">

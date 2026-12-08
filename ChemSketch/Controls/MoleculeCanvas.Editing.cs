@@ -66,6 +66,7 @@ public sealed partial class MoleculeCanvas
         editingStart = new(point.X, point.Y);
         editingMoved = false;
         args.Pointer.Capture(this);
+        RefreshInteractionFeedback();
     }
 
     private void BeginBondGesture(PointerPressedEventArgs args, Point point)
@@ -81,6 +82,7 @@ public sealed partial class MoleculeCanvas
         }
         editingStart = atom?.Position ?? new(point.X, point.Y);
         editingEnd = new(editingStart.X + 72, editingStart.Y);
+        RefreshInteractionFeedback();
     }
 
     private void UpdateBondEnd(Point point)
@@ -116,19 +118,13 @@ public sealed partial class MoleculeCanvas
         }
     }
 
-    private void BeginDiagramMove(PointerPressedEventArgs args, Point point, DiagramItem item)
+    private void BeginDiagramMove(PointerPressedEventArgs args, Point point, DiagramItem item, int endpoint)
     {
         CaptureEditing(args, point);
         editingOriginal = MechanismGeometry.Resolve(Document, item);
         editingPreview = editingOriginal.DeepClone();
-        editingEndpoint = -1;
-        if (item.Kind is DiagramItemKind.Arrow or DiagramItemKind.EquilibriumArrow)
-        {
-            if (Distance(item.Start, point) < 12)
-                editingEndpoint = 0;
-            else if (Distance(item.End, point) < 12)
-                editingEndpoint = 1;
-        }
+        editingEndpoint = endpoint;
+        RefreshInteractionFeedback();
     }
 
     private bool HandleEditingMove(PointerEventArgs args)
@@ -178,7 +174,7 @@ public sealed partial class MoleculeCanvas
             }
             else editingPreview.End = new(point.X, point.Y);
         }
-        InvalidateVisual();
+        RefreshInteractionFeedback();
     }
 
     private bool HandleEditingRelease(PointerReleasedEventArgs args)
@@ -252,7 +248,7 @@ public sealed partial class MoleculeCanvas
         editingEndpoint = -1;
         if (pointer?.Captured == this)
             pointer.Capture(null);
-        InvalidateVisual();
+        RefreshInteractionFeedback();
     }
     private static double Distance(Point2D position, Point point) => Math.Sqrt(Math.Pow(position.X - point.X, 2) + Math.Pow(position.Y - point.Y, 2));
 }

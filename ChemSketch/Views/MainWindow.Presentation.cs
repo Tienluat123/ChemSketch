@@ -21,10 +21,12 @@ public partial class MainWindow
     {
         DataContext = viewModel;
         canvasPresenter = new EditorCanvasPresenter(Canvas, viewModel);
+        Canvas.InteractionHintChanged += CanvasInteractionHintChanged;
         viewModel.PropertyChanged += EditorStateChanged;
         Closed += (_, _) =>
         {
             editorClosed = true;
+            Canvas.InteractionHintChanged -= CanvasInteractionHintChanged;
             viewModel.PropertyChanged -= EditorStateChanged;
         };
     }
@@ -123,20 +125,25 @@ public partial class MainWindow
             }
         }
 
-        ToolHintLabel.Text = viewModel.SelectedTool switch
-        {
-            CanvasTool.Select => "Kéo cạnh hoặc bên trong vòng để di chuyển Molecule. Kéo Atom để chỉnh riêng.",
-            CanvasTool.Atom => $"Nhấp để thêm {viewModel.SelectedElement.Symbol} hoặc thay Atom. Giữ Shift để thay tiếp.",
-            CanvasTool.Bond => "Nhấp hai Atom, hoặc kéo ra vùng trống để nối thêm. Giữ Shift để vẽ tiếp.",
-            CanvasTool.Ring => "Nhấp để đặt hoặc ghép Ring. ←/→ để xoay. Giữ Shift để đặt tiếp.",
-            CanvasTool.Reaction => "Kéo để vẽ mũi tên, hoặc nhấp để thêm chữ / +. Giữ Shift để đặt tiếp.",
-            _ => string.Empty
-        };
+        UpdateCanvasHint();
         UpdateEditingView();
         UpdateNotationView();
         UpdateTemplatesView();
         UpdateInterfaceView();
         UpdateOriginView();
+    }
+
+    private void CanvasInteractionHintChanged(object? sender, EventArgs args) => UpdateCanvasHint();
+
+    private void UpdateCanvasHint()
+    {
+        ToolHintLabel.Text = Canvas.InteractionHint;
         ToolTip.SetTip(ToolHintLabel, ToolHintLabel.Text);
+    }
+
+    private void DismissStatusClick(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
+    {
+        viewModel.DismissStatusMessage();
+        Canvas.Focus();
     }
 }

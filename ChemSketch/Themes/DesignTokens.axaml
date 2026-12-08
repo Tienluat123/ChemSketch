@@ -32,6 +32,7 @@
     <x:Double x:Key="Size.Header">48</x:Double>
     <x:Double x:Key="Size.Context">48</x:Double>
     <x:Double x:Key="Size.Footer">32</x:Double>
+    <x:Double x:Key="Size.NoticeMaxHeight">128</x:Double>
     <x:Double x:Key="Size.Inspector">288</x:Double>
     <x:Double x:Key="Size.InspectorHeader">64</x:Double>
     <x:Double x:Key="Size.Icon">16</x:Double>
