@@ -4,6 +4,7 @@
 
 ## Tổ chức code
 
+- Mỗi phần việc dùng nhánh riêng và PR; `main` không nhận push trực tiếp, kể cả từ chủ repo. PR phải đạt `CI ready` và `SonarCloud Code Analysis` trước khi merge; không bypass hoặc tắt check để merge. Dự án một người không bắt buộc approval từ người khác.
 - Tầng và thư mục theo [ARCHITECTURE](02_ARCHITECTURE.md); Domain không phụ thuộc Avalonia, HTTP hoặc file.
 - Mỗi class chính có file cùng tên; namespace theo thư mục. View dùng `.axaml`/`.axaml.cs`, ViewModel có hậu tố `ViewModel`, interface bắt đầu bằng `I`.
 - Command chia theo chức năng trong `Application/Commands`. Partial nhóm một class theo chức năng; tách class khi có trách nhiệm độc lập, không tạo abstraction rỗng.
