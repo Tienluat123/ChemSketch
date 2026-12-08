@@ -11,7 +11,9 @@ dotnet run --project ChemSketch/ChemSketch.csproj
 
 ## GitHub Actions
 
-Workflow [build-release.yml](../../../.github/workflows/build-release.yml) build Release trên Windows x64, macOS ARM64/Intel và Linux x64. Mỗi push có artifact desktop tự chạy, giữ 3 ngày; PR từ fork chỉ có quyền đọc. Push lên nhánh có PR không chạy trùng hai lượt. `workflow_dispatch` cho build thủ công, gồm dịch vụ thư viện.
+Workflow [build-release.yml](../../../.github/workflows/build-release.yml) build Release trên Windows x64, macOS ARM64/Intel và Linux x64. Push thay đổi code/cấu hình có artifact desktop tự chạy, giữ 3 ngày; PR từ fork chỉ có quyền đọc. Push lên nhánh có PR không chạy trùng hai lượt. `workflow_dispatch` cho build thủ công, gồm dịch vụ thư viện.
+
+Push nhánh và PR chỉ sửa Markdown (`**/*.md`), `ChemSketch/docs/**` hoặc `docs/**` được bỏ qua, gồm ảnh trong thư mục tài liệu. Có bất kỳ file ngoài các nhóm này thay đổi thì vẫn build. Không bỏ qua ảnh của app hoặc mẫu trong `examples/`. Bộ lọc đường dẫn không áp dụng cho push tag; tag phiên bản và build thủ công luôn chạy.
 
 Tag `vMAJOR.MINOR.PATCH` hoặc `vMAJOR.MINOR.PATCH-beta.1` tạo Release. Commit được gắn tag phải có trong `main`. Workflow chỉ công bố sau khi cả bốn nền tảng thành công, đủ tám gói desktop/dịch vụ và kiểm tra SHA-256. Release được tạo dạng draft, tải đủ asset rồi mới công bố; rerun chỉ thay asset trong draft. Phiên bản đã công bố phải dùng tag mới, không ghi đè. Prerelease không thay latest ổn định.
 
@@ -22,7 +24,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Commit ở máy chưa kích hoạt CI; cần push. Repository riêng tư chỉ cho người có quyền tải artifact/Release. Runner dùng hạn mức Actions của tài khoản; workflow hủy bản build cũ cùng nhánh khi có push mới. Các action được cố định bằng SHA; không dùng PAT hoặc quyền ghi ở job build.
+Commit ở máy chưa kích hoạt CI; cần push. Repository hiện công khai để người dùng tải Release. Workflow hủy bản build cũ cùng nhánh khi có push mới đủ điều kiện chạy. Các action được cố định bằng SHA; không dùng PAT hoặc quyền ghi ở job build.
 
 ## Nội dung gói
 
@@ -39,6 +41,6 @@ dotnet publish ChemSketch/ChemSketch.csproj -c Release -r osx-arm64 --self-conta
 python3 tools/package_release.py pack --input publish/desktop --output publish/dist --rid osx-arm64 --version 0.1.0-local --smoke
 ```
 
-Đổi RID theo máy đang chạy; macOS bundle cần macOS/`codesign`/`ditto`. `--smoke` chạy bản đã giải nén, không chạy chéo kiến trúc. Dịch vụ dùng project `src/ChemSketch.Api/ChemSketch.Api.csproj` và `--component library`. Chưa chạy CI trên GitHub thì chưa được ghi nhận Windows/Linux đã xác nhận. Không tạo tag/phát hành chỉ để kiểm tra script.
+Đổi RID theo máy đang chạy; macOS bundle cần macOS/`codesign`/`ditto`. `--smoke` chạy bản đã giải nén, không chạy chéo kiến trúc. Dịch vụ dùng project `src/ChemSketch.Api/ChemSketch.Api.csproj` và `--component library`. Release `v0.1.0` đã qua build và kiểm tra gói trên cả bốn runner; kiểm tra CLI không thay cho kiểm tra GUI. Không tạo tag/phát hành chỉ để kiểm tra script.
 
 Nguồn: [GitHub runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), [macOS Avalonia](https://docs.avaloniaui.net/docs/deployment/macos), [.NET publish](https://learn.microsoft.com/en-us/dotnet/core/deploying/).

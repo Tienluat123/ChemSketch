@@ -23,7 +23,7 @@ Gói gồm ứng dụng, mẫu bản vẽ, hướng dẫn mở và thông tin ph
 
 Bản hiện tại chưa có chữ ký nhà phát hành xác minh hoặc Apple notarization. Windows/macOS có thể yêu cầu xác nhận khi mở; trên Mac, kiểm tra đúng nguồn tải rồi dùng **System Settings → Privacy & Security → Open Anyway** nếu hệ thống chặn ứng dụng.
 
-Nếu chưa có Release hoặc muốn thử thay đổi mới, vào **Actions → Build and release → lượt chạy thành công → Artifacts**. Bản dùng thử được tạo sau mỗi lần push và giữ trong 3 ngày; bản có phiên bản được giữ ở Releases. Với repository riêng tư, cần đăng nhập GitHub và có quyền truy cập.
+Muốn thử thay đổi mới, vào **Actions → Build and release → lượt chạy thành công → Artifacts**. Bản dùng thử được giữ trong 3 ngày; cập nhật chỉ gồm tài liệu sẽ không tạo bản dùng thử mới. Bản chính thức được giữ ở Releases.
 
 ## Bạn có thể làm gì?
 

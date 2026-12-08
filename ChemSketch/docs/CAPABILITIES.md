@@ -18,7 +18,7 @@ ChemSketch hỗ trợ dựng tài liệu hóa học 2D để học tập và gi�
 | Thư viện bài giảng | API ASP.NET Core cục bộ; tìm kiếm không dấu, phân trang, xem trước, lưu/tải/cập nhật/xóa bài; phát hiện xung đột phiên bản |
 | Giao diện | Tiếng Việt giữ thuật ngữ hóa học, tooltip có hình và bảng thuộc tính theo lựa chọn |
 | Kiểu bản vẽ | Ba kiểu Bản in đề thi/Màu nguyên tố/Trình chiếu; xem trước, chỉnh font/cỡ chữ/nét/màu/lưới; dùng chung cho canvas và xuất hình |
-| Đóng gói | Workflow build bản tự chạy cho bốn RID Windows/macOS ARM64/macOS Intel/Linux; artifact mỗi push và Release theo tag, checksum, mẫu và dịch vụ thư viện riêng |
+| Đóng gói | Workflow build bản tự chạy cho bốn RID Windows/macOS ARM64/macOS Intel/Linux; artifact khi push code/cấu hình, bỏ qua cập nhật chỉ có tài liệu; Release theo tag, checksum, mẫu và dịch vụ thư viện riêng |
 
 Hướng dẫn: [vẽ cấu trúc](guides/DRAWING.md), [lưu/xuất](guides/WORKFLOWS.md), [PubChem](guides/PUBCHEM.md).
 
@@ -29,7 +29,7 @@ Hướng dẫn: [vẽ cấu trúc](guides/DRAWING.md), [lưu/xuất](guides/WORK
 - H tự động có phạm vi hỗ trợ; các trường hợp hóa trị/phức kim loại đặc biệt cần nhập tay. Một số mẫu chứa nhóm R hoặc điểm nối để người vẽ hoàn thiện.
 - Lật Chair cần dữ liệu mặt nhóm thế; chưa xử lý tổng quát hệ ghế fused/spiro hoặc nhánh nối nhiều vị trí.
 - PubChem cần mạng và bản ghi có thể ánh xạ; chưa hiểu mô tả tự do bằng AI. Nguồn khởi tạo không chứng nhận bản vẽ sau chỉnh sửa còn trùng CID.
-- Môi trường giao diện đã kiểm tra là macOS. Workflow Windows/Linux cần được chạy trên GitHub sau push; chưa xác nhận GUI trên hai hệ này. Gói Windows/Linux là archive chạy trực tiếp, chưa có MSI/DEB; macOS ad-hoc chưa có Developer ID/notarization.
+- Môi trường giao diện đã kiểm tra là macOS. CI đã build và kiểm tra gói trên cả bốn nền tảng; chưa xác nhận GUI trên Windows/Linux. Gói Windows/Linux là archive chạy trực tiếp, chưa có MSI/DEB; macOS ad-hoc chưa có Developer ID/notarization.
 - Kiểu bản vẽ giữ trong phiên app; chưa lưu vào tài liệu hoặc cấu hình lâu dài. Font ngoài Inter có thể được thay bằng font có sẵn trên máy.
 - Thư viện dùng file JSON cho một tiến trình API; chưa có database, tài khoản, phân quyền hoặc triển khai Internet. Editor vẫn vẽ/lưu trên máy khi API chưa chạy.
 
@@ -39,4 +39,4 @@ Tiếp tục học từng luồng và rà soát từng phần. Orbital, trình b
 
 ## Tình trạng kiểm tra
 
-Các đợt phát triển đã kiểm tra command, clone, JSON, Undo/Redo, binding, thao tác canvas và xuất hình bằng chương trình tạm. Inspector và pan/zoom đã kiểm tra trên cửa sổ thật; cache được đối chiếu ảnh và so với renderer mới sau chỉnh sửa. Workflow CI đã được cấu hình, gồm kiểm tra gói sau giải nén; chưa chạy trên GitHub trước khi push. Repository chưa có project test thường trực. Cấu hình render của app giữ nguyên.
+Các đợt phát triển đã kiểm tra command, clone, JSON, Undo/Redo, binding, thao tác canvas và xuất hình bằng chương trình tạm. Inspector và pan/zoom đã kiểm tra trên cửa sổ thật; cache được đối chiếu ảnh và so với renderer mới sau chỉnh sửa. Release `v0.1.0` đã qua CI trên cả bốn nền tảng, gồm kiểm tra gói sau giải nén. Repository chưa có project test thường trực. Cấu hình render của app giữ nguyên.
