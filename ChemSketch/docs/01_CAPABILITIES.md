@@ -22,7 +22,7 @@ ChemSketch tập trung vào luồng vẽ → chỉnh sửa → lưu → xem trư
 | Tra cứu | Tên/CID PubChem, gợi ý, tên Việt thông dụng, lịch sử và nguồn khởi tạo |
 | Tệp/hình | JSON, bản nháp khôi phục; xem trước và xuất PNG/SVG, nền trắng/trong suốt, sao chép hình |
 | Thư viện bài giảng | API ASP.NET Core cục bộ; tìm kiếm không dấu, phân trang, xem trước, lưu/tải/cập nhật/xóa bài; phát hiện xung đột phiên bản |
-| Giao diện | Tiếng Việt giữ thuật ngữ hóa học, tooltip có hình và bảng thuộc tính theo lựa chọn |
+| Giao diện | Tiếng Việt giữ thuật ngữ hóa học, tooltip có hình, bảng thuộc tính theo lựa chọn; highlight phạm vi thao tác và lời nhắc theo chuột, kết quả/lỗi hiển thị riêng có thể đóng |
 | Kiểu bản vẽ | Ba kiểu Bản in đề thi/Màu nguyên tố/Trình chiếu; xem trước, chỉnh font/cỡ chữ/nét/màu/lưới; dùng chung cho canvas và xuất hình |
 | Đóng gói | Workflow build bản tự chạy cho bốn RID Windows/macOS ARM64/macOS Intel/Linux; artifact khi push code/cấu hình, bỏ qua cập nhật chỉ có tài liệu; Release theo tag, checksum, mẫu và dịch vụ thư viện riêng |
 
