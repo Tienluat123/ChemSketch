@@ -73,8 +73,8 @@ public sealed partial class MoleculeCanvas
         if (editingSelectionBox)
         {
             var rect = SelectionRectangle();
-            context.FillRectangle(new SolidColorBrush(Color.FromArgb(24, 76, 154, 255)), rect);
-            context.DrawRectangle(new Pen(new SolidColorBrush(Color.Parse("#4C9AFF")), 1), rect);
+            using (context.PushOpacity(.08)) context.FillRectangle(FeedbackBrush, rect);
+            context.DrawRectangle(new Pen(FeedbackBrush, 1.25 / Zoom), rect);
             return;
         }
         if (IsPanMode || pointerPosition is not Point screen)
@@ -99,7 +99,7 @@ public sealed partial class MoleculeCanvas
             var preview = new ChemicalDocument(Guid.NewGuid(), "Preview");
             preview.AddMolecule(ProjectionFactory.Create(ProjectionKind, new(point.X, point.Y), RingRotation));
             using (context.PushOpacity(.35))
-                renderer.Render(context, preview, atom => atom.Position, null, null, null);
+                renderer.Render(context, preview, atom => atom.Position);
         }
     }
     private Rect SelectionRectangle() => new(new Point(Math.Min(editingStart.X, editingEnd.X), Math.Min(editingStart.Y, editingEnd.Y)), new Point(Math.Max(editingStart.X, editingEnd.X), Math.Max(editingStart.Y, editingEnd.Y)));

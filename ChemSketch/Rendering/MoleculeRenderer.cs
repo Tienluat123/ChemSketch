@@ -13,7 +13,6 @@ namespace ChemSketch.Rendering;
 
 public sealed class MoleculeRenderer
 {
-    private const double AtomLabelInset = 18;
     private readonly AtomLabelRenderer labelRenderer;
     private readonly Bonds.BondRenderer bondRenderer;
     private readonly Groups.BracketRenderer bracketRenderer;
@@ -27,23 +26,13 @@ public sealed class MoleculeRenderer
         defaultAtomBrush = style.Ink;
     }
     private const double CarbonMarkerRadius = 3;
-    private const double HighlightRadius = 24;
     private readonly Pen bondPen;
-    private readonly Pen selectedAtomPen = new(new SolidColorBrush(Color.Parse("#4C9AFF")), 2);
-    private readonly Pen pendingBondPen = new(new SolidColorBrush(Color.Parse("#E1A74D")), 2);
-    private readonly Pen hoverPen = new(new SolidColorBrush(Color.Parse("#38A3D1")), 1.5);
     private readonly IBrush defaultAtomBrush;
 
     public void Render(
         DrawingContext context,
         ChemicalDocument document,
-        Func<Atom, Point2D> getPosition,
-        Guid? selectedAtomId,
-        Guid? selectedBondId,
-        Guid? pendingBondStartAtomId,
-        Guid? hoveredAtomId = null,
-        Guid? hoveredBondId = null,
-        IReadOnlySet<Guid>? selectedAtomIds = null)
+        Func<Atom, Point2D> getPosition)
     {
         foreach (var molecule in document.Molecules)
         {
@@ -65,7 +54,7 @@ public sealed class MoleculeRenderer
                     var edge = index.RingFor(bond);
                     var ringCenter = edge?.Center;
                     var circle = edge?.HasAromaticCircle ?? false;
-                    bondRenderer.Draw(context, start, end, bond.Order, bond.Id == selectedBondId || bond.Id == hoveredBondId,
+                    bondRenderer.Draw(context, start, end, bond.Order,
                         Math.Max((index.NewmanBackAtoms.Contains(bond.StartAtomId) ? 22 : 0), labelRenderer.Inset(atomsById[bond.StartAtomId], molecule, start, end, molecule.CollapsedGroup(bond.StartAtomId)?.Alias)),
                         Math.Max((index.NewmanBackAtoms.Contains(bond.EndAtomId) ? 22 : 0), labelRenderer.Inset(atomsById[bond.EndAtomId], molecule, end, start, molecule.CollapsedGroup(bond.EndAtomId)?.Alias)),
                         bond.Style, bond.StereoReversed, ringCenter, circle, bond.Kind, bond.DirectionReversed, BondLabel(molecule, bond));
@@ -95,10 +84,7 @@ public sealed class MoleculeRenderer
                     atom,
                     molecule,
                     positionsById[atom.Id],
-                    connectedAtomIds.Contains(atom.Id),
-                    atom.Id == selectedAtomId || selectedAtomIds?.Contains(atom.Id) == true,
-                    atom.Id == pendingBondStartAtomId,
-                    atom.Id == hoveredAtomId);
+                    connectedAtomIds.Contains(atom.Id));
             }
         }
     }
@@ -135,9 +121,9 @@ public sealed class MoleculeRenderer
         var document = new ChemicalDocument(Guid.NewGuid(), "Preview");
         document.AddMolecule(molecule);
         using (context.PushOpacity(opacity))
-            Render(context, document, atom => atom.Position, null, null, null);
+            Render(context, document, atom => atom.Position);
         for (var index = 0; index < sharedAtoms.Count; index++)
-            DrawAtom(context, sharedAtoms[index], molecule, positions[index], true, sharedAtoms.Count == 1, false);
+            DrawAtom(context, sharedAtoms[index], molecule, positions[index], true);
     }
 
     internal static string BondLabel(Molecule molecule, Bond bond)
@@ -162,7 +148,7 @@ public sealed class MoleculeRenderer
     public void RenderBondPreview(DrawingContext context, Point2D start, Point2D end, BondOrder order, BondStyle style, BondKind kind = BondKind.Covalent)
     {
         using (context.PushOpacity(.5))
-            bondRenderer.Draw(context, start, end, order, true, style: style, kind: kind);
+            bondRenderer.Draw(context, start, end, order, style: style, kind: kind);
     }
 
     private static bool IsImplicitCarbon(Atom atom) => AtomLabelRenderer.IsImplicitCarbon(atom);
@@ -173,35 +159,16 @@ public sealed class MoleculeRenderer
         Atom atom,
         Molecule molecule,
         Point2D position,
-        bool connected,
-        bool selected,
-        bool pendingBond,
-        bool hovered = false)
+        bool connected)
     {
         var center = new Point(position.X, position.Y);
-        if (selected || pendingBond)
-        {
-            context.DrawEllipse(
-                null,
-                selected ? selectedAtomPen : pendingBondPen,
-                center,
-                HighlightRadius,
-                HighlightRadius);
-        }
-        else if (hovered)
-        {
-            var radius = IsImplicitCarbon(atom) ? 10 : AtomLabelInset;
-            context.DrawEllipse(null, hoverPen, center, radius, radius);
-        }
-
         var alias = molecule.CollapsedGroup(atom.Id)?.Alias;
         if (alias is null && IsImplicitCarbon(atom))
         {
-            // Keep an editing handle for a lone carbon or the current selection.
-            if (!connected || selected || pendingBond || hovered)
+            // A lone implicit carbon still needs a visible position in the drawing.
+            if (!connected)
             {
-                var markerBrush = selected ? selectedAtomPen.Brush : pendingBond ? pendingBondPen.Brush : defaultAtomBrush;
-                context.DrawEllipse(markerBrush, null, center, CarbonMarkerRadius, CarbonMarkerRadius);
+                context.DrawEllipse(defaultAtomBrush, null, center, CarbonMarkerRadius, CarbonMarkerRadius);
             }
 
             return;

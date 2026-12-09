@@ -163,11 +163,10 @@ public sealed partial class MoleculeCanvas : Control
             {
                 renderedCoupledAtoms = draggingAtomId is Guid anchor && dragPreviewPosition is not null
                     ? Document.Molecules.FirstOrDefault(molecule => molecule.ContainsAtom(anchor))?.CoupledAtoms(anchor).ToHashSet() : null;
-                RenderInteractionFeedback(context);
-                renderer.Render(context, Document, GetRenderedPosition, SelectedAtomId, SelectedBondId,
-                    PendingBondStartAtomId, selectedAtomIds: SelectedAtomIds);
+                renderer.Render(context, Document, GetRenderedPosition);
                 foreach (var item in Document.DiagramItems)
                     diagramRenderer.Render(context, editingPreview?.Id == item.Id ? editingPreview : item, item.Id == SelectedDiagramItemId, Document, GetRenderedPosition);
+                RenderInteractionFeedback(context);
             }
 
             if (Tool == CanvasTool.Ring && !IsPanMode && pointerPosition is Point screenPoint)

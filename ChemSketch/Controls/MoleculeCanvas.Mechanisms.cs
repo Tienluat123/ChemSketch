@@ -86,10 +86,10 @@ public sealed partial class MoleculeCanvas
         if (editingPreview is not { IsElectronFlow: true } item)
             return;
         var resolved = MechanismGeometry.Resolve(Document, item);
-        var pen = new Pen(new SolidColorBrush(Color.Parse("#4C9AFF")), 1.5);
+        var pen = new Pen(FeedbackBrush, 1.25 / Zoom);
         if (item.StartAnchor is not null)
-            context.DrawEllipse(null, pen, new Point(resolved.Start.X, resolved.Start.Y), 8, 8);
+            CanvasFeedbackRenderer.DrawFrame(context, new Rect(resolved.Start.X, resolved.Start.Y, 0, 0).Inflate(6 / Zoom), pen, Zoom);
         if (item.EndAnchor is not null)
-            context.DrawEllipse(null, pen, new Point(resolved.End.X, resolved.End.Y), 8, 8);
+            CanvasFeedbackRenderer.DrawFrame(context, new Rect(resolved.End.X, resolved.End.Y, 0, 0).Inflate(6 / Zoom), pen, Zoom);
     }
 }
