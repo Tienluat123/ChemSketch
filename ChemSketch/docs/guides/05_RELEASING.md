@@ -34,7 +34,7 @@ Commit ở máy chưa kích hoạt CI; cần push. Repository hiện công khai 
 
 - Desktop luôn self-contained, đúng RID; bỏ `.pdb`/debug symbol, kèm ví dụ, hướng dẫn, `VERSION.json`, thông báo giấy phép phụ thuộc và checksum.
 - Windows là ZIP chạy trực tiếp; Linux là tar.gz giữ quyền executable. Đây không phải installer MSI/DEB.
-- macOS là `.app` trong ZIP, gồm Info.plist, Resources/Frameworks và chữ ký ad-hoc. Chưa có Developer ID/notarization; ad-hoc chỉ kiểm tra toàn vẹn, không xác minh nhà phát hành. Chưa có Authenticode cho Windows.
+- macOS là `.app` trong ZIP, gồm Info.plist, Resources/Frameworks và chữ ký ad-hoc. Giữ chữ ký có sẵn của thư viện native và xác minh bằng `codesign --verify --strict`; chỉ ký ad-hoc thư viện chưa ký, thư viện đã ký nhưng không hợp lệ làm dừng đóng gói. Host và bundle được ký sau cùng, kiểm tra sâu cả trước và sau giải nén. Chưa có Developer ID/notarization; ad-hoc chỉ kiểm tra toàn vẹn, không xác minh nhà phát hành. Chưa có Authenticode cho Windows.
 - Dịch vụ thư viện là gói riêng để desktop không phải mang ASP.NET runtime khi không dùng. Dữ liệu bài giảng nằm ở thư mục người dùng và không đóng vào gói.
 - Giữ chế độ publish thông thường; chưa bật trimming/AOT hoặc single-file compression. CLI `--check-installation` xác nhận runtime/thư viện native mà không cần màn hình; không thay cho kiểm tra GUI.
 

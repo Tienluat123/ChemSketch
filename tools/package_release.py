@@ -22,6 +22,19 @@ def run(*args, **kwargs):
     return subprocess.run(args, check=True, **kwargs)
 
 
+def verify_or_sign_native(path):
+    """Preserve embedded signatures; only unsigned dependencies need ad-hoc signing."""
+    signature = subprocess.run(["codesign", "--display", str(path)], capture_output=True,
+        text=True, env={**os.environ, "LC_ALL": "C"})
+    if signature.returncode != 0:
+        if "code object is not signed at all" not in signature.stderr:
+            raise RuntimeError(f"Cannot inspect native signature for {path}: {signature.stderr.strip()}")
+        run("codesign", "--sign", "-", str(path), stdout=subprocess.DEVNULL)
+    # Never replace an existing invalid signature to make verification succeed.
+    run("codesign", "--verify", "--strict", str(path))
+    print("Verified native signature:", path.name, flush=True)
+
+
 def version():
     ref = os.environ.get("GITHUB_REF", "")
     if ref.startswith("refs/tags/"):
@@ -141,7 +154,7 @@ def pack(args):
             if sys.platform != "darwin":
                 raise ValueError("Build macOS application bundles on macOS")
             for native in sorted(frameworks.glob("*.dylib")):
-                run("codesign", "--force", "--sign", "-", str(native), stdout=subprocess.DEVNULL)
+                verify_or_sign_native(native)
             run("codesign", "--force", "--sign", "-", "--entitlements", str(ROOT / "packaging/macos.entitlements"), str(payload / executable))
             run("codesign", "--force", "--sign", "-", str(app))
             run("codesign", "--verify", "--deep", "--strict", str(app))
