@@ -100,6 +100,12 @@ jobs:
           --self-contained true -o publish/desktop
           -p:Version="$APP_VERSION" -p:ContinuousIntegrationBuild=true
           -p:DebugType=None -p:DebugSymbols=false
+      - name: Synchronize macOS clock before signing
+        if: runner.os == 'macOS'
+        timeout-minutes: 1
+        # Clock drift on hosted macOS runners can make codesign reject its own signature.
+        # https://github.com/actions/runner/issues/2996
+        run: sudo sntp -sS time.windows.com
       - name: Package and check desktop
         run: python tools/package_release.py pack --input publish/desktop --output publish/dist --rid "$APP_RID" --version "$APP_VERSION" --component desktop --smoke
       - name: Publish optional lesson service for releases
