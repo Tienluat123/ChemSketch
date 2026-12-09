@@ -47,6 +47,7 @@ Lưới khoảng cách 4: ưu tiên 4/8/12/16/20/24. Label cách field 4, các f
 - Lưu đậm khi dirty; tên tệp có `*`. Tra cứu đậm trước kết quả; sau có preview, Thêm vào bản vẽ là hành động chính. Menu mở dùng `menuOpen`.
 - Tooltip có hình dùng `ChemistryHelpCard`, trễ 650 ms; ví dụ độc lập, dựng khi hiển thị bằng cùng renderer, không sửa document.
 - Hover làm nổi đúng phạm vi của thao tác sắp thực hiện: Atom/nhóm gắn liền, vùng đã chọn hoặc phần graph liên thông. Click và hover dùng chung hit-test, kể cả điểm điều khiển mũi tên. Giữ Shift/Ctrl/Cmd phải phản ánh đúng thao tác chọn thêm. Lời nhắc ở thanh dưới theo vị trí chuột; rời canvas thì trở về hướng dẫn công cụ.
+- Phản hồi canvas dùng `Brush.Accent`: hover 45%, đã chọn/Atom chờ nối Bond 85%. Atom có khung bo góc ôm đủ nhãn, nhỏ nhất 18×18 DIP; các Atom được chọn liên thông có một khung ngoài, cách bản vẽ 12 DIP. Mảnh rời hoặc phần chọn không liền nhau có khung riêng. Nét 1,25 DIP, bo góc 4 DIP và khoảng đệm giữ kích thước màn hình khi zoom; không tô halo, vẽ vòng tròn lớn hoặc đổi màu nét hóa học. Khung theo vị trí preview khi kéo.
 - `StatusMessage` hiển thị trong dải thông báo ở mép trên canvas, có xuống dòng, cuộn và nút đóng. Dải này không làm đổi kích thước hoặc gốc tọa độ canvas khi xuất hiện, không đè inspector. Hover không ghi đè kết quả thao tác; đóng thông báo không đổi document hoặc lịch sử.
 
 ## Bố cục theo ngữ cảnh

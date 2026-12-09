@@ -43,7 +43,7 @@ AI đã hỗ trợ đề xuất, viết code, sửa lỗi và refactor. Khi trì
 | Đổi nguyên tố | `MainWindowViewModel.ChangeAtomElement` → `Commands/Atoms/ChangeAtomElementCommand` → `Atom` |
 | Chọn/kéo/copy | `MoleculeCanvas` → `MolecularGraph` → `Commands/Selection` |
 | Pan/zoom | `MoleculeCanvas` → `Input/CanvasNavigationController` → `CanvasViewport` |
-| Hover/phản hồi | `Input/CanvasSelectionResolver` → `MoleculeCanvas.Feedback` → `MainWindow.Presentation`; kết quả thao tác từ `StatusMessage` qua binding |
+| Hover/phản hồi | `Input/CanvasSelectionResolver` → `MoleculeCanvas.Feedback` → `CanvasFeedbackRenderer`/`MainWindow.Presentation`; kết quả thao tác từ `StatusMessage` qua binding |
 | Bảng thuộc tính | `Views/Inspectors/*InspectorView` → `MainWindowViewModel` → command; MainWindow chỉ điều phối panel |
 | Ring/Group/Projection | `MainWindow.*` tương ứng → catalog/factory Domain → command → renderer |
 | Cơ chế | `MoleculeCanvas.Mechanisms` → `MechanismGeometry` → `EditDiagramItemCommand` → `MechanismArrowRenderer` |
