@@ -15,21 +15,22 @@ public sealed class DiagramRenderer
 {
     private readonly IBrush paper;
     private readonly DrawingStyle style;
-    public DiagramRenderer(IBrush? paper = null, DrawingStyle? style = null)
+    public DiagramRenderer(IBrush? paper = null, DrawingStyle? style = null, IBrush? selection = null)
     {
         this.paper = paper ?? Brushes.White;
         this.style = style ?? DrawingStyle.Default;
+        this.selection = selection ?? this.style.Ink;
     }
-    private readonly IBrush blue = new SolidColorBrush(Color.Parse("#4C9AFF"));
+    private readonly IBrush selection;
 
     public void Render(DrawingContext context, DiagramItem item, bool selected = false, ChemicalDocument? document = null, Func<Atom, Point2D>? position = null)
     {
         if (item.IsElectronFlow)
         {
-            MechanismArrowRenderer.Render(context, item, document, position, new Pen(selected ? blue : style.Ink, style.ArrowThickness), paper, selected, style);
+            MechanismArrowRenderer.Render(context, item, document, position, new Pen(selected ? selection : style.Ink, style.ArrowThickness), paper, selected, style);
             return;
         }
-        var brush = selected ? blue : style.Ink;
+        var brush = selected ? selection : style.Ink;
         var pen = new Pen(brush, style.ArrowThickness);
         if (item.Kind is DiagramItemKind.Text or DiagramItemKind.Plus)
         {
@@ -37,7 +38,7 @@ public sealed class DiagramRenderer
             context.DrawRectangle(paper, null, new Rect(item.Start.X - 2, item.Start.Y - 1, text.Width + 4, text.Height + 2));
             text.Draw(context, new Point(item.Start.X, item.Start.Y));
             if (selected)
-                context.DrawRectangle(null, new Pen(blue, 1), new Rect(item.Start.X - 4, item.Start.Y - 3, text.Width + 8, text.Height + 6));
+                context.DrawRectangle(null, new Pen(selection, 1), new Rect(item.Start.X - 4, item.Start.Y - 3, text.Width + 8, text.Height + 6));
             return;
         }
         var start = new Point(item.Start.X, item.Start.Y);

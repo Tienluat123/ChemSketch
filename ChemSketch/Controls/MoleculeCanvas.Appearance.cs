@@ -7,6 +7,7 @@ namespace ChemSketch.Controls;
 public sealed partial class MoleculeCanvas
 {
     private DrawingStyle appearance = DrawingStyle.Default;
+    private CanvasFeedbackRenderer feedbackRenderer = new(DrawingStyle.Default);
     public DrawingStyle Appearance
     {
         get => appearance;
@@ -23,14 +24,15 @@ public sealed partial class MoleculeCanvas
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == PaperBrushProperty)
+        if (change.Property == PaperBrushProperty || change.Property == FeedbackBrushProperty)
             RebuildRenderers();
     }
 
     private void RebuildRenderers()
     {
         renderer = new MoleculeRenderer(PaperBrush, appearance);
-        diagramRenderer = new DiagramRenderer(PaperBrush, appearance);
+        diagramRenderer = new DiagramRenderer(PaperBrush, appearance, FeedbackBrush);
+        feedbackRenderer = new CanvasFeedbackRenderer(appearance);
         InvalidateVisual();
     }
 }

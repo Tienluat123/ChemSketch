@@ -50,7 +50,7 @@ public sealed class ChemistryHelpCard : StackPanel
                 (Bounds.Height - bounds.Height * scale) / 2 - bounds.Y * scale);
             using (context.PushTransform(transform))
             {
-                renderer.Render(context, document, atom => atom.Position, null, null, null);
+                renderer.Render(context, document, atom => atom.Position);
                 foreach (var item in document.DiagramItems)
                     new DiagramRenderer().Render(context, item, document: document);
             }

@@ -170,24 +170,30 @@ public sealed partial class MoleculeCanvas
 
     private void RenderInteractionFeedback(DrawingContext context)
     {
-        if (Document is null || feedbackAtoms.Count == 0 && feedbackBond is null && feedbackDiagram is null) return;
-        using var opacity = context.PushOpacity(.35);
-        var pen = new Pen(FeedbackBrush, 7 / Zoom);
-        foreach (var molecule in Document.Molecules)
+        if (Document is null) return;
+        if (feedbackAtoms.Count == 0 && feedbackBond is null && feedbackDiagram is null
+            && SelectedAtomIds.Count == 0 && SelectedAtomId is null && SelectedBondId is null && PendingBondStartAtomId is null) return;
+        var selected = SelectedAtomIds.ToHashSet();
+        if (SelectedAtomId is Guid atomId) selected.Add(atomId);
+        var pen = new Pen(FeedbackBrush, 1.25 / Zoom);
+        using (context.PushOpacity(.85))
         {
-            var visible = molecule.Atoms.Where(atom => molecule.IsAtomVisible(atom.Id)).ToDictionary(atom => atom.Id);
-            foreach (var bond in molecule.Bonds)
-                if ((bond.Id == feedbackBond || feedbackAtoms.Contains(bond.StartAtomId) && feedbackAtoms.Contains(bond.EndAtomId))
-                    && visible.TryGetValue(bond.StartAtomId, out var start) && visible.TryGetValue(bond.EndAtomId, out var end))
-                    context.DrawLine(pen, ToAvalonia(GetRenderedPosition(start)), ToAvalonia(GetRenderedPosition(end)));
-            foreach (var atom in visible.Values.Where(atom => feedbackAtoms.Contains(atom.Id)))
-                context.DrawEllipse(FeedbackBrush, null, ToAvalonia(GetRenderedPosition(atom)), 12 / Zoom, 12 / Zoom);
+            feedbackRenderer.DrawAtoms(context, Document, selected, GetRenderedPosition, pen, Zoom);
+            if (selected.Count == 0)
+                feedbackRenderer.DrawBond(context, Document, SelectedBondId, GetRenderedPosition, pen, Zoom);
+            if (PendingBondStartAtomId is Guid pending && !selected.Contains(pending))
+                feedbackRenderer.DrawAtoms(context, Document, new HashSet<Guid> { pending }, GetRenderedPosition, pen, Zoom);
         }
-        if (Document.DiagramItems.FirstOrDefault(item => item.Id == feedbackDiagram) is { } diagram)
-            context.DrawRectangle(null, new Pen(FeedbackBrush, 2 / Zoom), DiagramRenderer.Bounds(diagram, Document, Appearance));
+        using (context.PushOpacity(.45))
+        {
+            if (!feedbackAtoms.SetEquals(selected) && !(feedbackAtoms.Count == 1 && feedbackAtoms.Contains(PendingBondStartAtomId ?? Guid.Empty)))
+                feedbackRenderer.DrawAtoms(context, Document, feedbackAtoms, GetRenderedPosition, pen, Zoom);
+            if (feedbackAtoms.Count == 0 && feedbackBond != SelectedBondId)
+                feedbackRenderer.DrawBond(context, Document, feedbackBond, GetRenderedPosition, pen, Zoom);
+            if (feedbackDiagram != SelectedDiagramItemId && Document.DiagramItems.FirstOrDefault(item => item.Id == feedbackDiagram) is { } diagram)
+                CanvasFeedbackRenderer.DrawFrame(context, DiagramRenderer.Bounds(diagram, Document, Appearance), pen, Zoom);
+        }
     }
-
-    private static Point ToAvalonia(ChemSketch.Domain.Geometry.Point2D point) => new(point.X, point.Y);
 
     protected override void OnKeyDown(KeyEventArgs e)
     {

@@ -35,7 +35,7 @@ public sealed class DocumentExportVisual : Control
             context.FillRectangle(Brushes.White, new Rect(Bounds.Size));
         using (context.PushTransform(Matrix.CreateTranslation(-contentBounds.X, -contentBounds.Y)))
         {
-            molecules.Render(context, document, atom => atom.Position, null, null, null);
+            molecules.Render(context, document, atom => atom.Position);
             foreach (var item in document.DiagramItems)
                 diagram.Render(context, item, document: document);
         }

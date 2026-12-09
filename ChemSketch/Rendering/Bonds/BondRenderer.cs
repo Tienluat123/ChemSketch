@@ -13,20 +13,17 @@ public sealed class BondRenderer
     private readonly IBrush paper;
     private readonly DrawingStyle style;
     private readonly Pen bondPen;
-    private readonly Pen selectedBondPen;
     public BondRenderer(IBrush? paper = null, DrawingStyle? style = null)
     {
         this.paper = paper ?? Brushes.White;
         this.style = style ?? DrawingStyle.Default;
         bondPen = new(this.style.Ink, this.style.BondThickness);
-        selectedBondPen = new(new SolidColorBrush(Color.Parse("#4C9AFF")), this.style.BondThickness);
     }
     public void Draw(
         DrawingContext context,
         Point2D start,
         Point2D end,
         BondOrder order,
-        bool selected,
         double startInset = 0,
         double endInset = 0, BondStyle style = BondStyle.Plain, bool reversed = false,
         Point2D? ringCenter = null, bool aromaticCircle = false, BondKind kind = BondKind.Covalent, bool directionReversed = false, string label = "")
@@ -42,7 +39,7 @@ public sealed class BondRenderer
         start = new Point2D(start.X + deltaX / length * startInset, start.Y + deltaY / length * startInset);
         end = new Point2D(end.X - deltaX / length * endInset, end.Y - deltaY / length * endInset);
 
-        var pen = selected ? selectedBondPen : bondPen;
+        var pen = bondPen;
         DrawLabel(context, start, end, label, pen.Brush!);
         if (kind != BondKind.Covalent)
         {
@@ -98,7 +95,7 @@ public sealed class BondRenderer
             var offsetX = -deltaY / length * distance;
             var offsetY = deltaX / length * distance;
             context.DrawLine(
-                selected ? selectedBondPen : bondPen,
+                pen,
                 new Point(start.X + offsetX, start.Y + offsetY),
                 new Point(end.X + offsetX, end.Y + offsetY));
         }
